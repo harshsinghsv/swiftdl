@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Right-click → "Download with SwiftDL" on a magnet link (or an ftp:// link)
+  only showed a red "!" on the extension icon. It now sends the link to
+  SwiftDL, like a left-click on a magnet link already did.
+
 ## [0.6.2] - 2026-12-01
 
 ### Fixed
