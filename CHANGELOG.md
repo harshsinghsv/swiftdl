@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Sending a download from the browser extension no longer fails with "Argument list too long" on Linux when the site's cookies are large (e.g. YouTube in Firefox): the extension's message is handed to the app through a file instead of the command line (#42).
+
 ## [0.6.7] - 2026-12-19
 
 ### Added
