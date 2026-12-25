@@ -15,6 +15,7 @@ uses [Semantic Versioning](https://semver.org/).
 - Progress windows no longer pop up for every download when a batch or queue is running.
 
 ### Fixed
+- Sending a download from the browser extension no longer fails with "Argument list too long" on Linux when the site's cookies are large (e.g. YouTube in Firefox): the extension's message is handed to the app through a file instead of the command line (#42).
 - The list title no longer slides under the sort buttons in smaller windows; header buttons shrink to icons instead.
 - Videos with very long titles keep their file extension, so they no longer download to 100% and then fail to join with "Error opening output files: Invalid argument" (#44).
 - The sort segmented control in the header is now the same height as the search button (28px) instead of standing taller.
