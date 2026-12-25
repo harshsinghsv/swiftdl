@@ -36,9 +36,10 @@
             <button type="button" data-v="date" class="on">Date</button>
             <button type="button" data-v="size">Size</button>
           </div>
-          <button class="ghost-btn" id="btn-pause-all"><i data-icon="pause"></i>Pause all</button>
-          <button class="ghost-btn" id="btn-resume-all"><i data-icon="play"></i>Resume all</button>
-          <button class="search-btn" id="btn-search"><i data-icon="search"></i><span>Search</span><kbd>Ctrl K</kbd></button>
+          <button class="ghost-btn" id="btn-pause-all" title="Pause all" aria-label="Pause all"><i data-icon="pause"></i><span>Pause all</span></button>
+          <button class="ghost-btn" id="btn-resume-all" title="Resume all" aria-label="Resume all"><i data-icon="play"></i><span>Resume all</span></button>
+          <button class="ghost-btn" id="btn-select" title="Select multiple downloads">Select</button>
+          <button class="search-btn" id="btn-search" title="Search (Ctrl K)" aria-label="Search"><i data-icon="search"></i><span>Search</span><kbd>Ctrl K</kbd></button>
           <span class="win-ctrls" id="win-ctrls">
             <button id="w-min" title="Minimize"><svg viewBox="0 0 10 10"><path d="M1 5h8" /></svg></button>
             <button id="w-max" title="Maximize"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1.2" /></svg></button>
@@ -50,6 +51,15 @@
         <div class="list" id="list">
           <div class="onboard" id="update" hidden></div>
           <div class="onboard" id="onboard" hidden></div>
+          <div class="bulk-bar" id="bulk-bar" hidden>
+            <span id="bulk-count">0 selected</span>
+            <button type="button" class="link-btn" id="bulk-all">Select all</button>
+            <span class="grow"></span>
+            <button type="button" class="btn sm" id="bulk-pause">Pause</button>
+            <button type="button" class="btn sm" id="bulk-resume">Resume</button>
+            <button type="button" class="btn sm danger" id="bulk-delete">Delete</button>
+            <button type="button" class="btn sm" id="bulk-done">Done</button>
+          </div>
           <div id="rows"></div>
           <div class="empty" id="empty" hidden>
             <div class="empty-icon"><i data-icon="download"></i></div>
@@ -152,6 +162,7 @@
         <button type="button" data-tab="about"><i data-icon="info"></i>About</button>
       </nav>
       <div class="set-main">
+        <button type="button" class="sq-btn set-close" id="set-x" title="Close (Esc)" aria-label="Close settings"><i data-icon="x"></i></button>
         <section data-panel="general">
           <h2>General</h2>
           <div class="set-group">
