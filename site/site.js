@@ -1,5 +1,5 @@
 // Shared by every page: release data from GitHub, OS detection, and the
-// small interactions (the split demo, the resume card, the light/dark view).
+// small interactions (the connections slider, the light/dark view).
 
 const REPO = "harshsinghsv/swiftdl";
 const GITHUB = `https://github.com/${REPO}`;
@@ -125,10 +125,10 @@ function renderPlatforms(el, release, max = 9) {
     const files = filesFor(release, os);
     const main = files.find((f) => f.primary) || files[0];
     const rest = files.filter((f) => f !== main && !(max < 9 && f.label === "MSI for ARM")).slice(0, max);
-    return `<div>
-      <div class="sys"><span class="logo os-${os}"></span><h3>${OS_NAMES[os]}</h3><p>${PLATFORM_SUB[os]}</p></div>
+    return `<div class="os"><span class="logo os-${os}"></span>
+      <div><h3>${OS_NAMES[os]}</h3><p>${PLATFORM_SUB[os]}</p>
+        <div class="alts">${rest.map((f) => `<a href="${esc(f.asset.browser_download_url)}">${f.label} (${fmtSize(f.asset.size)})</a>`).join("")}</div></div>
       ${main ? `<a class="get ${os === here ? "mine" : ""}" href="${esc(main.asset.browser_download_url)}">${icon("download", "ic")}Download ${main.ext}<small>${fmtSize(main.asset.size)}</small></a>` : `<a class="get" href="${esc(release.html_url)}">See files on GitHub</a>`}
-      ${rest.map((f) => `<a class="alt" href="${esc(f.asset.browser_download_url)}">${f.label}<span>${f.ext} · ${fmtSize(f.asset.size)}</span></a>`).join("")}
     </div>`;
   }).join("");
 }
@@ -146,46 +146,49 @@ async function showStars() {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The split demo: a 192 MB file from a server that gives each connection
-// 2 MB/s at most, in real time. A connection that finishes takes half of the
-// biggest part left, like the engine.
-function runDemo() {
+// The connections slider: a 192 MB file from a server that gives each
+// connection 2 MB/s, in real time, drawn as one block per megabyte. A
+// connection that finishes takes half of the biggest part left, like the engine.
+function runRace() {
   const $ = (id) => document.getElementById(id);
-  const desk = $("desk");
-  if (!desk) return;
-  const SIZE = 192, STEP = 100;
-  let n = 8, segs = [], state = "idle", timer, last = 0, shown = "";
-  const rate = () => 1.55 + Math.random() * .45;
-  const reset = () => { segs = Array.from({ length: n }, (_, i) => ({ start: SIZE * i / n, pos: SIZE * i / n, end: SIZE * (i + 1) / n, rate: rate() })); };
-  const LABEL = { idle: "Ready", run: "Downloading", paused: "Paused. Progress saved.", offline: "No connection. Progress saved.", done: "Download complete" };
-  const ACT = { idle: "Start download", run: "Pause", paused: "Resume", offline: "Reconnect", done: "Download again" };
+  const box = $("race");
+  if (!box) return;
+  const SIZE = 192, RATE = 2;
+  const LABEL = { idle: "Ready", run: "Downloading", paused: "Paused, progress saved", offline: "Wi-Fi is off, progress saved", done: "Done" };
+  const ACT = { idle: "Start", run: "Pause", paused: "Resume", offline: "Reconnect", done: "Again" };
+  $("r-blocks").innerHTML = "<i></i>".repeat(SIZE);
+  const cells = [...$("r-blocks").children];
+  let n = 8, segs = [], state = "idle", timer, last = 0, time = 0;
+  const rate = () => RATE * (.85 + Math.random() * .15);
+  const reset = () => { time = 0; segs = Array.from({ length: n }, (_, i) => ({ start: SIZE * i / n, pos: SIZE * i / n, end: SIZE * (i + 1) / n, rate: rate() })); };
 
   const draw = () => {
-    const done = segs.reduce((a, s) => a + s.pos - s.start, 0);
-    const active = segs.filter((s) => s.pos < s.end);
-    const speed = active.reduce((a, s) => a + s.rate, 0);
-    const pct = state === "done" ? 100 : Math.min(99, Math.floor(done / SIZE * 100));
-    $("d-bar").style.width = `${done / SIZE * 100}%`;
-    $("d-pct").textContent = `${pct}%`;
-    $("d-title").textContent = state === "done" ? "Download complete" : `${pct}% · field-recordings.zip`;
-    $("d-done").textContent = `${Math.round(done)} MB of ${SIZE} MB`;
-    $("d-meta").textContent = state === "run" ? `${speed.toFixed(1)} MB/s · ${Math.max(1, Math.ceil((SIZE - done) / speed))}s left · ${active.length} connection${active.length === 1 ? "" : "s"}`
-      : state === "done" ? "Written straight into the file. Nothing to join." : state === "idle" ? `Up to ${n} connection${n === 1 ? "" : "s"}` : `${Math.round(SIZE - done)} MB left`;
-    $("d-parts").textContent = `${segs.length} part${segs.length === 1 ? "" : "s"}`;
-    $("d-lanes").innerHTML = [...segs].sort((a, b) => a.start - b.start).map((s) =>
-      `<i class="${s.pos >= s.end ? "done" : ""}" style="left:${s.start / SIZE * 100}%;width:calc(${(s.end - s.start) / SIZE * 100}% - 2px);--f:${(s.pos - s.start) / (s.end - s.start) * 100}%"></i>`).join("");
-    if (shown !== state) {
-      shown = state;
-      desk.dataset.state = state;
-      $("d-state").textContent = LABEL[state];
-      $("d-act").textContent = ACT[state];
-      $("wifi").textContent = state === "offline" ? "Reconnect" : "Cut the Wi-Fi";
-      $("wifi").disabled = state !== "run" && state !== "offline";
+    const cls = Array(SIZE).fill("");
+    let done = 0, speed = 0;
+    for (const s of segs) {
+      done += s.pos - s.start;
+      for (let k = Math.round(s.start); k < Math.floor(s.pos); k++) cls[k] = "on";
+      if (s.pos < s.end) { speed += s.rate; if (state !== "idle") cls[Math.min(SIZE - 1, Math.floor(s.pos))] = "now"; }
+    }
+    if (state === "done") cls.fill("on");
+    cells.forEach((c, i) => { if (c.className !== cls[i]) c.className = cls[i]; });
+    $("r-time").textContent = `${time.toFixed(1)} s`;
+    $("r-speed").textContent = `${state === "run" ? speed.toFixed(1) : 0} MB/s`;
+    $("r-done").textContent = `${Math.round(done)} of ${SIZE} MB`;
+    $("r-count").textContent = n;
+    $("r-word").textContent = n === 1 ? "connection" : "connections";
+    $("r-n").style.setProperty("--at", `${(n - 1) / 31 * 100}%`);
+    if (box.dataset.shown !== state) {
+      box.dataset.shown = box.dataset.state = state;
+      $("r-state").textContent = LABEL[state];
+      $("r-act").textContent = ACT[state];
+      $("r-wifi").disabled = state !== "run";
     }
   };
   const tick = () => {
     const now = performance.now(), dt = Math.min(.5, (now - last) / 1000);
     last = now;
+    time += dt;
     for (const s of segs) if (s.pos < s.end) s.pos = Math.min(s.end, s.pos + s.rate * dt);
     let busy = segs.filter((s) => s.pos < s.end);
     while (n > 1 && busy.length && busy.length < n) {
@@ -196,56 +199,46 @@ function runDemo() {
       big.end = mid;
       busy = segs.filter((s) => s.pos < s.end);
     }
-    if (!busy.length) go("done"); else draw();
+    if (busy.length) draw(); else go("done");
   };
   const go = (next) => {
     clearInterval(timer);
     state = next;
-    if (state === "run") { last = performance.now(); timer = setInterval(tick, STEP); }
+    if (state === "run") { last = performance.now(); timer = setInterval(tick, 60); }
     draw();
   };
-
-  $("d-act").onclick = () => { if (state === "done") reset(); go(state === "run" ? "paused" : "run"); };
-  $("wifi").onclick = () => go(state === "offline" ? "run" : "offline");
-  document.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
-    n = Number(b.dataset.n);
-    document.querySelectorAll("[data-n]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    reset();
-    go("run");
-  });
+  $("r-act").onclick = () => { if (state === "done") reset(); go(state === "run" ? "paused" : "run"); };
+  $("r-wifi").onclick = () => go("offline");
+  $("r-n").oninput = (e) => { n = Number(e.target.value); reset(); go("run"); };
+  n = Number($("r-n").value);
   reset();
   draw();
-  if (!reduced()) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); if (state === "idle") go("run"); } }, { threshold: .4 }).observe(desk);
+  if (!reduced()) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); if (state === "idle") go("run"); } }, { threshold: .5 }).observe(box);
 }
 
-// The paused download on the lighthouse scene.
-function runResume() {
-  const box = document.getElementById("nap");
-  if (!box) return;
-  const SIZE = 6.1, bar = box.querySelector(".bar i"), text = document.getElementById("nap-text"), act = document.getElementById("nap-act");
-  let at = 1.94, timer;
-  act.onclick = () => {
-    const run = box.dataset.state === "paused";
-    clearInterval(timer);
-    box.dataset.state = run ? "run" : "paused";
-    act.textContent = run ? "Pause" : "Resume";
-    text.textContent = `${run ? "Carrying on from" : "Paused at"} ${at.toFixed(2)} GB of ${SIZE.toFixed(2)} GB`;
-    if (run) timer = setInterval(() => { at = at > 6 ? 1.94 : at + .0032; bar.style.width = `${at / SIZE * 100}%`; }, 100);
-  };
-}
-
-// Light and dark screenshots of the app, by day and by night.
+// Light and dark captures of the app.
 function runLook() {
-  const view = document.getElementById("view");
-  document.querySelectorAll("button[data-look]").forEach((b) => b.onclick = () => {
+  const view = document.getElementById("app"), buttons = document.querySelectorAll("button[data-look]");
+  buttons.forEach((b) => b.onclick = () => {
     view.dataset.look = b.dataset.look;
     document.getElementById("view-img").src = `assets/app-${b.dataset.look}.webp`;
-    document.querySelectorAll("button[data-look]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    buttons.forEach((x) => x.setAttribute("aria-pressed", x === b));
   });
+}
+
+// The line under the header fills as the page is scrolled.
+function runPageLoad() {
+  const bar = document.querySelector(".pageload");
+  if (!bar) return;
+  const set = () => bar.style.setProperty("--p", Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
+  addEventListener("scroll", set, { passive: true });
+  addEventListener("resize", set);
+  set();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
   document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
+  runPageLoad();
   showStars();
 });

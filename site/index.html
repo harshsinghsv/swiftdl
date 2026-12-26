@@ -6,7 +6,7 @@
 <title>SwiftDL · The fast, open-source download manager</title>
 <meta name="description" content="SwiftDL downloads every file over many connections at once, resumes after anything, and takes over downloads from your browser. Free and open source for Windows, macOS and Linux.">
 <link rel="canonical" href="https://swiftdl.harshhh.me/">
-<meta name="theme-color" content="#3fa5f5">
+<meta name="theme-color" content="#ffc933">
 <meta property="og:title" content="SwiftDL: Every download, at full speed.">
 <meta property="og:description" content="The fast, open-source download manager for Windows, macOS and Linux.">
 <meta property="og:type" content="website">
@@ -15,190 +15,140 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/scenes/meadow.webp" as="image">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="hero" id="home">
-  <nav class="top" aria-label="Main">
+<header class="top">
+  <nav class="wrap" aria-label="Main">
     <a class="brand" href="#home"><span class="mark"></span>SwiftDL</a>
     <a class="opt" href="#connections">Speed</a>
     <a class="opt" href="#browser">Browser</a>
-    <a class="opt" href="#resume">Resume</a>
+    <a class="opt" href="#features">Features</a>
     <a class="opt" href="changelog.html">Changelog</a>
-    <a class="git" href="https://github.com/harshsinghsv/swiftdl" aria-label="SwiftDL on GitHub" target="_blank" rel="noopener"><span class="logo b-github"></span><span class="label">GitHub</span><span class="stars" data-stars hidden></span></a>
+    <a class="git" href="https://github.com/harshsinghsv/swiftdl" aria-label="SwiftDL on GitHub" target="_blank" rel="noopener"><span class="logo b-github"></span><span class="stars" data-stars hidden></span></a>
     <a class="cta" href="#download">Download</a>
   </nav>
-  <div class="intro">
-    <div class="platforms"><span><span class="logo os-windows"></span>Windows</span><span><span class="logo os-macos"></span>macOS</span><span><span class="logo os-linux"></span>Linux</span></div>
-    <h1>Every download, <br>at <svg class="flow" viewBox="2 1 28 30" aria-hidden="true"><g fill="#101114"><rect x="3.9" y="2" width="5.6" height="14" rx="2.8"/><rect x="10.3" y="2" width="5.6" height="19" rx="2.8"/><rect x="16.099999999999998" y="2" width="5.6" height="19" rx="2.8"/><rect x="22.5" y="2" width="5.6" height="14" rx="2.8"/><path d="M6 21.8 16 28.3l10-6.5" fill="none" stroke="#101114" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="in" fill="#fff"><rect x="5.5" y="3.6" width="2.4" height="10.8" rx="1.2"/><rect x="11.9" y="3.6" width="2.4" height="15.8" rx="1.2"/><rect x="17.7" y="3.6" width="2.4" height="15.8" rx="1.2"/><rect x="24.1" y="3.6" width="2.4" height="10.8" rx="1.2"/></g><path class="land" d="M6 21.8 16 28.3l10-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> full speed.</h1>
-    <p>SwiftDL splits each file across many connections, <br>and picks up where it stopped if anything goes wrong.</p>
-    <div class="acts">
-      <a class="primary" data-download href="#download"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-download-label>Get SwiftDL</span></a>
-      <a class="secondary" href="#demo"><svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.2v9.6L10.8 6z"/></svg>See it split</a>
-    </div>
-    <small>Free and open source · No account, no tracking</small>
-  </div>
+  <div class="pageload" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
-
-<main id="main">
-<section class="demo wrap" id="demo">
-  <h2>One file, many lanes.</h2>
-  <p class="lede">This pretend server gives each connection 2 MB/s at most. <br>Try one, try eight, then cut the Wi-Fi.</p>
-  <div class="says" role="group" aria-label="Demo controls">
-    <button data-n="1" aria-pressed="false">1 connection</button>
-    <button data-n="8" aria-pressed="true">8 connections</button>
-    <button data-n="16" aria-pressed="false">16 connections</button>
-    <i></i>
-    <button id="wifi">Cut the Wi-Fi</button>
-  </div>
-  <div class="desk scene coast" id="desk" data-state="idle">
-    <div class="win" role="group" aria-label="Simulated SwiftDL download window">
-      <header><img src="assets/logo.svg" alt=""><span id="d-title">field-recordings.zip</span></header>
-      <div class="in">
-        <strong>field-recordings.zip</strong>
-        <div class="state" id="d-state" aria-live="polite">Ready</div>
-        <div class="nums"><span id="d-done">0 MB of 192 MB</span><b id="d-pct">0%</b></div>
-        <div class="bar"><i id="d-bar"></i></div>
-        <div class="meta" id="d-meta">Up to 8 connections</div>
-        <div class="foot"><button class="solid" id="d-act">Start download</button></div>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <h1>Every download, <br>at full speed.</h1>
+      <p>SwiftDL pulls each file down through many connections at once, and picks up where it stopped if anything goes wrong.</p>
+      <div class="acts">
+        <a class="btn-main" data-download href="#download"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-download-label>Get SwiftDL</span></a>
+        <a class="more" href="#connections">Try the slider</a>
       </div>
+      <small>Free and open source for Windows, macOS and Linux</small>
     </div>
-    <div class="parts glass">
-      <p>Inside the file <span id="d-parts">8 parts</span></p>
-      <div class="lanes" id="d-lanes" aria-hidden="true"></div>
-    </div>
+    <svg class="art" viewBox="2 1 28 32" role="img" aria-label="Files dropping through the four lanes of the SwiftDL mark"><defs><clipPath id="l0"><rect x="3" y="1.5" width="5" height="13.4" rx="2.5"/></clipPath><clipPath id="l1"><rect x="9.7" y="1.5" width="5" height="18.2" rx="2.5"/></clipPath><clipPath id="l2"><rect x="16.4" y="1.5" width="5" height="18.2" rx="2.5"/></clipPath><clipPath id="l3"><rect x="23.1" y="1.5" width="5" height="13.4" rx="2.5"/></clipPath></defs><g clip-path="url(#l0)"><rect x="3" y="1.5" width="5" height="13.4" fill="#15140f"/><g class="file" style="--y:3.4px;--end:16.4px;animation-delay:-0.00s"><rect x="3.6" width="3.8" height="2.2" rx=".9" fill="#0f9d6b"/><text x="5.5" y="1.53" fill="#fff">PDF</text></g><g class="file" style="--y:8.6px;--end:16.4px;animation-delay:-1.40s"><rect x="3.6" width="3.8" height="3" rx=".9" fill="#e0367f"/><text x="5.5" y="1.93" fill="#fff">MP3</text></g></g><g clip-path="url(#l1)"><rect x="9.7" y="1.5" width="5" height="18.2" fill="#15140f"/><g class="file" style="--y:4px;--end:21.2px;animation-delay:-0.55s"><rect x="10.299999999999999" width="3.8" height="4.4" rx=".9" fill="#1f6feb"/><text x="12.2" y="2.63" fill="#fff">ISO</text></g><g class="file" style="--y:11.6px;--end:21.2px;animation-delay:-1.95s"><rect x="10.299999999999999" width="3.8" height="2.8" rx=".9" fill="#ffffff"/><text x="12.2" y="1.83" fill="#15140f">ZIP</text></g></g><g clip-path="url(#l2)"><rect x="16.4" y="1.5" width="5" height="18.2" fill="#15140f"/><g class="file" style="--y:3.2px;--end:21.2px;animation-delay:-1.10s"><rect x="17.0" width="3.8" height="3.6" rx=".9" fill="#7a45f0"/><text x="18.9" y="2.23" fill="#fff">MP4</text></g><g class="file" style="--y:10px;--end:21.2px;animation-delay:-2.50s"><rect x="17.0" width="3.8" height="3.2" rx=".9" fill="#1f6feb"/><text x="18.9" y="2.03" fill="#fff">EXE</text></g></g><g clip-path="url(#l3)"><rect x="23.1" y="1.5" width="5" height="13.4" fill="#15140f"/><g class="file" style="--y:4.4px;--end:16.4px;animation-delay:-1.65s"><rect x="23.700000000000003" width="3.8" height="2.2" rx=".9" fill="#e8501c"/><text x="25.6" y="1.53" fill="#fff">JPG</text></g><g class="file" style="--y:9.4px;--end:16.4px;animation-delay:-3.05s"><rect x="23.700000000000003" width="3.8" height="3.4" rx=".9" fill="#7a45f0"/><text x="25.6" y="2.13" fill="#fff">MKV</text></g></g><path class="land" d="M5.2 23.2 16 29.6l10.4-6.4" fill="none" stroke="#15140f" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
-  <p class="caption">A simulation, in real time. SwiftDL can open up to 32 connections per file.</p>
 </section>
 
-<div class="features wrap">
-  <section class="feature" id="connections">
-    <div class="story">
-      <h2>No lane sits idle.</h2>
-      <p>When a connection finishes its part early, it takes half of the biggest part left. Everything keeps moving until the last byte.</p>
-      <p>Each part is written straight into the finished file, so there's no joining step and no second copy on your disk.</p>
-      <details>
-        <summary>How was this tested?</summary>
-        <p>With a 64 MiB file on a test server that limits each connection to 2 MB/s. You can <a href="https://github.com/harshsinghsv/swiftdl/blob/main/tools/throttle_server.py" target="_blank" rel="noopener">run the same server</a> yourself.</p>
-        <p>If one connection already fills your internet line, more can't make it faster.</p>
-      </details>
+<main id="main">
+<section class="race wrap" id="connections">
+  <div class="race-head">
+    <h2>How many connections?</h2>
+    <p>Many servers slow each connection down. This pretend one allows 2 MB/s each. Drag the handle and watch the same 192 MB file arrive.</p>
+  </div>
+  <div class="race-box" id="race" data-state="idle">
+    <div class="dial">
+      <label for="r-n"><b id="r-count">8</b> <span id="r-word">connections</span></label>
+      <input type="range" id="r-n" min="1" max="32" value="8">
+      <div class="ends" aria-hidden="true"><span>1, like a browser</span><span>32</span></div>
     </div>
-    <div class="painting scene train">
-      <div class="bench glass">
-        <dl>
-          <dt>1 connection</dt><dd class="bar"><i style="width:100%"></i></dd><dd>32.0 s</dd>
-          <dt>8 connections</dt><dd class="bar"><i style="width:12.5%"></i></dd><dd>4.0 s</dd>
-          <dt>16 connections</dt><dd class="bar"><i style="width:8.1%"></i></dd><dd>2.6 s</dd>
-        </dl>
-        <p>64 MiB in test, 2 MB/s per connection</p>
-      </div>
+    <div class="blocks" id="r-blocks" role="img" aria-label="The file as 192 blocks, filling in from several places at once"></div>
+    <div class="race-foot">
+      <div><b id="r-time">0.0 s</b><span id="r-state" aria-live="polite">Ready</span></div>
+      <div><b id="r-speed">0 MB/s</b><span id="r-done">0 of 192 MB</span></div>
+      <div class="race-acts"><button class="quiet" id="r-wifi">Cut the Wi-Fi</button><button class="btn-main" id="r-act">Start</button></div>
     </div>
-  </section>
+  </div>
+  <div class="facts">
+    <p><b>No connection sits idle.</b> One that finishes early takes half of the biggest part left.</p>
+    <p><b>No joining step.</b> Every part is written straight into the finished file.</p>
+    <p><b>Measured, not just simulated.</b> A 64 MiB file at 2 MB/s per connection took 32.0 s over one and 4.0 s over eight. <a href="https://github.com/harshsinghsv/swiftdl#benchmark" target="_blank" rel="noopener">See the benchmark</a></p>
+  </div>
+</section>
 
-  <section class="feature" id="browser">
-    <div class="story">
-      <h2>Starts in your browser.</h2>
-      <p>Click a download as usual. The extension hands it to SwiftDL with your cookies, so files behind a sign-in work too.</p>
-      <p>On video sites, the <b>Download video</b> button lets you pick a quality, from 4K and HDR down to audio only.</p>
-      <details>
-        <summary>Which browsers work?</summary>
-        <p>Chrome, Edge, Brave, Vivaldi and Firefox, and their forks such as Opera, Zen and LibreWolf. The extension comes with the app; on Firefox, get it from <a href="https://addons.mozilla.org/firefox/addon/swiftdl-integration/" target="_blank" rel="noopener">Firefox Add-ons</a>.</p>
-        <p>Hold <kbd>Alt</kbd> while clicking a link to let the browser handle it, or turn SwiftDL off for a site.</p>
-      </details>
-    </div>
-    <div class="painting scene balloons">
-      <img class="shot" src="assets/window-video.webp" width="1040" height="496" loading="lazy" alt="SwiftDL's New download window for a YouTube video, with the quality set to 1080p60 and a Start download button">
-    </div>
-  </section>
+<section class="resume" id="resume">
+  <div class="wrap">
+    <h2>Lose the Wi-Fi. <br>Keep the file.</h2>
+    <p class="sub">Progress is saved every second, so a dropped connection, a closed laptop or a crash is only a pause.</p>
+    <div class="track" aria-hidden="true"><i class="a"></i><i class="gap"></i><i class="b"></i></div>
+    <ol>
+      <li><time>21:41</time><b>Downloading</b><span>A 6.10 GB file, over 8 connections.</span></li>
+      <li><time>21:52</time><b>Wi-Fi drops</b><span>1.94 GB is safe on your disk.</span></li>
+      <li><time>23:10</time><b>Laptop closed</b><span>SwiftDL quits. Nothing is lost.</span></li>
+      <li><time>08:02</time><b>Carries on</b><span>From 1.94 GB, not from zero.</span></li>
+    </ol>
+  </div>
+</section>
 
-  <section class="feature" id="resume">
-    <div class="story">
-      <h2>Pause anything. Lose nothing.</h2>
-      <p>SwiftDL saves its progress every second. After dropped Wi-Fi, a closed laptop or a crash, it carries on from where it stopped.</p>
-      <p>If a link expires, click it on the website again. SwiftDL checks it's the same file and keeps going.</p>
-      <details>
-        <summary>Does this work everywhere?</summary>
-        <p>The server has to support resuming, and most do. SwiftDL checks before you start and tells you when it can't.</p>
-      </details>
-    </div>
-    <div class="painting scene lighthouse">
-      <div class="resume glass" id="nap" data-state="paused" role="group" aria-label="Simulated paused download">
-        <strong>ubuntu-26.04-desktop-amd64.iso</strong>
-        <span id="nap-text" aria-live="polite">Paused at 1.94 GB of 6.10 GB</span>
-        <div class="bar"><i style="width:31.8%"></i></div>
-        <button class="solid" id="nap-act">Resume</button>
-      </div>
-    </div>
-  </section>
-</div>
+<section class="catch wrap" id="browser">
+  <div>
+    <h2>Click download. SwiftDL catches it.</h2>
+    <p>The browser extension hands over the link along with your cookies, so files behind a sign-in work too.</p>
+    <p>On video sites, the <b>Download video</b> button lets you pick a quality, from 4K and HDR down to audio only.</p>
+    <p class="fine">Works in Chrome, Edge, Brave, Vivaldi and <a href="https://addons.mozilla.org/firefox/addon/swiftdl-integration/" target="_blank" rel="noopener">Firefox</a>. Hold <kbd>Alt</kbd> while clicking to let the browser keep a download.</p>
+  </div>
+  <div class="stage"><img src="assets/window-video.webp" width="1040" height="496" loading="lazy" alt="SwiftDL's New download window for a YouTube video, with the quality set to 1080p60 and a Start download button"></div>
+</section>
 
-<section class="app wrap" id="app">
-  <h2>Everything in one place.</h2>
-  <p class="lede">Live speed, what's next and what's finished, sorted into folders for video, music, programs, archives and documents.</p>
-  <div class="choices" role="group" aria-label="App appearance"><button data-look="light" aria-pressed="true">Light</button><button data-look="dark" aria-pressed="false">Dark</button></div>
-  <div class="view scene" id="view" data-look="light">
+<section class="look" id="app" data-look="light">
+  <div class="wrap">
+    <div class="look-head"><h2>One list. Everything in it.</h2>
+    <div class="switch" role="group" aria-label="App appearance"><button data-look="light" aria-pressed="true">Light</button><button data-look="dark" aria-pressed="false">Dark</button></div></div>
     <img id="view-img" src="assets/app-light.webp" width="2400" height="1280" loading="lazy" alt="SwiftDL's main window with downloads grouped by status, live speeds and file types">
   </div>
-  <div class="more">
-    <div><h3>Select several</h3><p>Tick a group of downloads, then pause, resume or remove them together.</p></div>
-    <div><h3>Links in bulk</h3><p>Paste many links, or a pattern like <kbd>[01-50]</kbd>, and review them before they start.</p></div>
-    <div><h3>Torrents and magnets</h3><p>Pick only the files you want. FTP and Metalink work too.</p></div>
-    <div><h3>Queues and schedule</h3><p>Choose how many run at once, cap the speed, and set the hours they may start.</p></div>
-    <div><h3>Any action, one shortcut</h3><p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> to find a download or run a command.</p></div>
-    <div><h3>Ask your assistant</h3><p>SwiftDL is an MCP server, so AI assistants like Claude can start and check downloads.</p></div>
-  </div>
+</section>
+
+<section class="list wrap" id="features">
+  <h2>Already included.</h2>
+  <ul>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Torrents and magnets</h3><code>TORRENT</code><p>Pick only the files you want. FTP and Metalink work too.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Whole playlists</h3><code>VIDEO</code><p>Choose the videos, as video or audio, with subtitles and chapters.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Links in bulk</h3><code>[01-50]</code><p>Paste many links, or a pattern, and review them before they start.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Queues and schedule</h3><code>QUEUE</code><p>Set how many run at once, cap the speed, and pick the hours.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Tidy folders</h3><code>SORTED</code><p>Video, music, programs, archives and documents each get their own.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Any action, one shortcut</h3><code>CTRL K</code><p>Find a download or run a command without the mouse.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Ask your assistant</h3><code>MCP</code><p>AI assistants like Claude can start and check downloads.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg><h3>Nothing to sign up for</h3><code>PRIVATE</code><p>No account, analytics or telemetry.</p></li>
+  </ul>
 </section>
 
 <section class="answers wrap" id="faq">
-  <h2>Good to know.</h2>
+  <h2>Before you ask.</h2>
   <div>
     <details class="faq"><summary>Is it really faster?</summary><p>When the server limits each connection, which many do, yes, by roughly the number of connections. When one connection already fills your internet line, more can't add speed you don't have, but resume and the queue still help.</p></details>
     <details class="faq"><summary>Can it download from YouTube?</summary><p>Yes, and from Vimeo, X, Reddit and other video sites, including whole YouTube playlists. SwiftDL uses yt-dlp for these sites and sets it up the first time you need it. Only download what you have the right to. DRM-protected video, like Netflix, isn't supported.</p></details>
-    <details class="faq"><summary>Does SwiftDL collect any data?</summary><p>No. No accounts, analytics or telemetry. It connects to the servers you download from, and to GitHub to check for updates and to fetch yt-dlp and ffmpeg when you first need them.</p></details>
+    <details class="faq"><summary>Why does my system warn me when installing?</summary><p>SwiftDL isn't code-signed yet. On Windows, choose More info, then Run anyway. On macOS, right-click the app and choose Open; if that isn't offered, use Open Anyway in System Settings, under Privacy &amp; Security.</p></details>
+    <details class="faq"><summary>Does SwiftDL collect any data?</summary><p>No. It connects to the servers you download from, and to GitHub to check for updates and to fetch yt-dlp and ffmpeg when you first need them.</p></details>
     <details class="faq"><summary>Is it really free?</summary><p>Yes. SwiftDL is MIT licensed, and <a href="https://github.com/harshsinghsv/swiftdl" target="_blank" rel="noopener">the code is on GitHub</a>.</p></details>
   </div>
 </section>
-</main>
 
-<div class="dusk">
-<section class="start" id="download">
-  <h2>Get SwiftDL.</h2>
-  <p class="about"><span data-version>v0.6.8</span> · <span data-released>Released December 25, 2026</span> · <a href="changelog.html">What's new</a></p>
-  <p class="about" id="phone" hidden>SwiftDL runs on computers. Open this page on yours to install it.</p>
-  <div class="systems" id="platforms">
-    <div><div class="sys"><span class="logo os-windows"></span><h3>Windows</h3><p>Windows 10 and 11</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .exe</a></div>
-    <div><div class="sys"><span class="logo os-macos"></span><h3>macOS</h3><p>Apple silicon and Intel</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .dmg</a></div>
-    <div><div class="sys"><span class="logo os-linux"></span><h3>Linux</h3><p>64-bit, most distributions</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .AppImage</a></div>
+<section class="grab" id="download">
+  <div class="wrap">
+    <div class="grab-head"><h2>Get SwiftDL.</h2><p><span data-version>v0.6.8</span> · <span data-released>Released December 25, 2026</span> · <a href="changelog.html">What's new</a></p></div>
+    <p id="phone" hidden>SwiftDL runs on computers. Open this page on yours to install it.</p>
+    <div class="systems" id="platforms"><div class="os"><span class="logo os-windows"></span><div><h3>Windows</h3><p>Windows 10 and 11</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .exe</a></div><div class="os"><span class="logo os-macos"></span><div><h3>macOS</h3><p>Apple silicon and Intel</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .dmg</a></div><div class="os"><span class="logo os-linux"></span><div><h3>Linux</h3><p>64-bit, most distributions</p></div><a class="get" href="https://github.com/harshsinghsv/swiftdl/releases/latest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Download .AppImage</a></div></div>
+    <p class="fine">After installing, click <b>Add the extension</b> in SwiftDL to catch downloads from your browser. <a href="download.html">Install help and older versions</a></p>
   </div>
-  <details class="first">
-    <summary>Seeing a security warning?</summary>
-    <div>
-      <p>SwiftDL isn't code-signed yet, so your system may not recognise it the first time.</p>
-      <p><b>Windows:</b> choose More info, then Run anyway.</p>
-      <p><b>macOS:</b> right-click SwiftDL in Applications and choose Open. If that isn't offered, use Open Anyway in System Settings, under Privacy &amp; Security.</p>
-      <p><b>Linux:</b> let the AppImage run as a program first, in its file properties.</p>
-    </div>
-  </details>
-  <p class="next">Then click <b>Add the extension</b> in SwiftDL to catch downloads from your browser. <a href="download.html">Install help and older versions</a></p>
 </section>
+</main>
 <footer class="site-footer">
   <div class="wrap">
-    <p class="sign">Every download,<br>at full speed.</p>
-    <nav aria-label="Explore"><h3>Explore</h3><a href="#demo">Demo</a><a href="#connections">Speed</a><a href="#browser">Browser</a><a href="#resume">Resume</a><a href="#faq">Questions</a></nav>
-    <nav aria-label="Downloads"><h3>Download</h3><a href="#download">Windows</a><a href="#download">macOS</a><a href="#download">Linux</a><a href="download.html">All versions</a></nav>
-    <nav aria-label="Project"><h3>Project</h3><a href="https://github.com/harshsinghsv/swiftdl" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/harshsinghsv/swiftdl#readme" target="_blank" rel="noopener">Read the docs</a><a href="changelog.html">Changelog</a><a href="https://github.com/harshsinghsv/swiftdl/issues" target="_blank" rel="noopener">Report a bug</a></nav>
+    <p><span class="mark"></span>SwiftDL</p>
+    <nav aria-label="Footer"><a href="#home">Home</a><a href="download.html">All downloads</a><a href="changelog.html">Changelog</a><a href="https://github.com/harshsinghsv/swiftdl#readme" target="_blank" rel="noopener">Docs</a><a href="https://github.com/harshsinghsv/swiftdl" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/harshsinghsv/swiftdl/issues" target="_blank" rel="noopener">Report a bug</a></nav>
+    <small>© <span data-year>2026</span> · <a href="https://github.com/harshsinghsv/swiftdl/blob/main/LICENSE" target="_blank" rel="noopener">MIT licensed</a></small>
   </div>
-  <a class="word" href="#home" aria-label="SwiftDL, back to top"><svg viewBox="0 0 865 200" aria-hidden="true"><text x="-14" y="192">Swif<tspan dx="-10">t</tspan>DL</text></svg></a>
-  <p class="legal"><span>© <span data-year>2026</span> SwiftDL</span><a href="https://github.com/harshsinghsv/swiftdl/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></p>
 </footer>
-</div>
 <script src="site.js"></script>
 <script>
   hydrateLatest().then((latest) => renderPlatforms(document.getElementById("platforms"), latest, 3));
-  runDemo();
-  runResume();
+  runRace();
   runLook();
 </script>
 </body>
