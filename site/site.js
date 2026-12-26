@@ -7,17 +7,18 @@ const GITHUB = `https://github.com/${REPO}`;
 // Used when the GitHub API can't be reached (offline, rate limited), so the
 // download buttons still point at real files.
 const FALLBACK = [{
-  tag_name: "v0.2.0",
-  name: "SwiftDL 0.2.0",
-  published_at: "2026-10-30T06:30:24Z",
-  html_url: `${GITHUB}/releases/tag/v0.2.0`,
+  tag_name: "v0.6.8",
+  name: "SwiftDL v0.6.8",
+  published_at: "2026-12-25T09:09:30Z",
+  html_url: `${GITHUB}/releases/tag/v0.6.8`,
   body: "",
   assets: [
-    ["SwiftDL_0.2.0_x64-setup.exe", 2736030], ["SwiftDL_0.2.0_x64_en-US.msi", 4026368],
-    ["SwiftDL_0.2.0_universal.dmg", 6726278], ["SwiftDL_universal.app.tar.gz", 6649292],
-    ["SwiftDL_0.2.0_amd64.AppImage", 84892152], ["SwiftDL_0.2.0_amd64.deb", 4613202],
-    ["SwiftDL-0.2.0-1.x86_64.rpm", 4623331], ["swiftdl-extension.zip", 20749],
-  ].map(([name, size]) => ({ name, size, browser_download_url: `${GITHUB}/releases/download/v0.2.0/${name}` })),
+    ["SwiftDL_0.6.8_x64-setup.exe", 6207974], ["SwiftDL_0.6.8_x64_en-US.msi", 8704000],
+    ["SwiftDL_0.6.8_arm64_installer.exe", 5601809], ["SwiftDL_0.6.8_arm64_en-US.msi", 8323072],
+    ["SwiftDL_0.6.8_universal.dmg", 15863553], ["SwiftDL_universal.app.tar.gz", 15718783],
+    ["SwiftDL_0.6.8_amd64.AppImage", 89176568], ["SwiftDL_0.6.8_amd64.deb", 9620326],
+    ["SwiftDL-0.6.8-1.x86_64.rpm", 9627993], ["swiftdl-extension.zip", 38581],
+  ].map(([name, size]) => ({ name, size, browser_download_url: `${GITHUB}/releases/download/v0.6.8/${name}` })),
 }];
 
 async function getReleases() {
@@ -46,11 +47,16 @@ function detectOS() {
   return "windows";
 }
 
+// Phones and tablets can't run SwiftDL, so they aren't offered an installer.
+const isMobile = () => navigator.userAgentData?.mobile || /android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+
 const OS_NAMES = { windows: "Windows", macos: "macOS", linux: "Linux" };
 
 // What each release file is, in the order it should be offered.
 const KINDS = [
   { test: /-setup\.exe$/i, os: "windows", label: "Installer", ext: ".exe", note: "Recommended. Installs for your user, no admin rights needed.", primary: true },
+  { test: /arm64_installer\.exe$/i, os: "windows", label: "For ARM (experimental)", ext: ".exe", note: "Windows on ARM.", last: true },
+  { test: /arm64.*\.msi$/i, os: "windows", label: "MSI for ARM", ext: ".msi", note: "Windows on ARM, for managed installs.", last: true },
   { test: /\.msi$/i, os: "windows", label: "MSI package", ext: ".msi", note: "For managed installs and IT deployment." },
   { test: /\.dmg$/i, os: "macos", label: "Disk image", ext: ".dmg", note: "Recommended. Universal: Apple silicon and Intel.", primary: true },
   { test: /\.app\.tar\.gz$/i, os: "macos", label: "App archive", ext: ".app.tar.gz", note: "The app bundle on its own, for scripted installs." },
@@ -65,7 +71,7 @@ function classify(asset) {
   return k ? { ...k, order: KINDS.indexOf(k), asset } : null;
 }
 
-const filesFor = (release, os) => release.assets.map(classify).filter((f) => f && f.os === os).sort((a, b) => a.order - b.order);
+const filesFor = (release, os) => release.assets.map(classify).filter((f) => f && f.os === os).sort((a, b) => !!a.last - !!b.last || a.order - b.order);
 
 function fmtSize(n) {
   if (!n) return "";
@@ -96,6 +102,12 @@ async function hydrateLatest() {
   const [latest] = await getReleases();
   const os = detectOS();
   document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = `v${version(latest)}`; });
+  if (isMobile()) {
+    // The buttons keep linking to download.html.
+    document.querySelectorAll("[data-os]").forEach((el) => el.parentElement.replaceChildren("See downloads"));
+    document.querySelectorAll("[data-os-logo]").forEach((el) => el.remove());
+    return latest;
+  }
   const main = filesFor(latest, os).find((f) => f.primary);
   document.querySelectorAll("[data-download]").forEach((el) => {
     el.href = main ? main.asset.browser_download_url : "download.html";
@@ -113,7 +125,7 @@ async function hydrateLatest() {
 // button, the other formats listed under it.
 const PLATFORM_SUB = { windows: "Windows 10 and 11", macos: "Apple silicon and Intel", linux: "64-bit, most distributions" };
 function renderPlatforms(el, release) {
-  const here = detectOS();
+  const here = isMobile() ? "" : detectOS();
   el.innerHTML = ["windows", "macos", "linux"].map((os) => {
     const files = filesFor(release, os);
     const main = files.find((f) => f.primary) || files[0];
