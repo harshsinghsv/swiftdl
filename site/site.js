@@ -1,5 +1,5 @@
 // Shared by every page: release data from GitHub, OS detection, and the
-// small interactions (header border, reveal on scroll, benchmark bars).
+// small interactions (the split demo, the resume card, the light/dark view).
 
 const REPO = "harshsinghsv/swiftdl";
 const GITHUB = `https://github.com/${REPO}`;
@@ -7,17 +7,23 @@ const GITHUB = `https://github.com/${REPO}`;
 // Used when the GitHub API can't be reached (offline, rate limited), so the
 // download buttons still point at real files.
 const FALLBACK = [{
-  tag_name: "v0.2.0",
-  name: "SwiftDL 0.2.0",
-  published_at: "2026-10-30T06:30:24Z",
-  html_url: `${GITHUB}/releases/tag/v0.2.0`,
+  tag_name: "v0.6.8",
+  name: "SwiftDL v0.6.8",
+  published_at: "2026-12-25T09:09:30Z",
+  html_url: `${GITHUB}/releases/tag/v0.6.8`,
   body: "",
   assets: [
-    ["SwiftDL_0.2.0_x64-setup.exe", 2736030], ["SwiftDL_0.2.0_x64_en-US.msi", 4026368],
-    ["SwiftDL_0.2.0_universal.dmg", 6726278], ["SwiftDL_universal.app.tar.gz", 6649292],
-    ["SwiftDL_0.2.0_amd64.AppImage", 84892152], ["SwiftDL_0.2.0_amd64.deb", 4613202],
-    ["SwiftDL-0.2.0-1.x86_64.rpm", 4623331], ["swiftdl-extension.zip", 20749],
-  ].map(([name, size]) => ({ name, size, browser_download_url: `${GITHUB}/releases/download/v0.2.0/${name}` })),
+    ["SwiftDL_0.6.8_x64-setup.exe", 6207974],
+    ["SwiftDL_0.6.8_x64_en-US.msi", 8704000],
+    ["SwiftDL_0.6.8_arm64_installer.exe", 5601809],
+    ["SwiftDL_0.6.8_arm64_en-US.msi", 8323072],
+    ["SwiftDL_0.6.8_universal.dmg", 15863553],
+    ["SwiftDL_universal.app.tar.gz", 15718783],
+    ["SwiftDL_0.6.8_amd64.AppImage", 89176568],
+    ["SwiftDL_0.6.8_amd64.deb", 9620326],
+    ["SwiftDL-0.6.8-1.x86_64.rpm", 9627993],
+    ["swiftdl-extension.zip", 38581],
+  ].map(([name, size]) => ({ name, size, browser_download_url: `${GITHUB}/releases/download/v0.6.8/${name}` })),
 }];
 
 async function getReleases() {
@@ -51,6 +57,8 @@ const OS_NAMES = { windows: "Windows", macos: "macOS", linux: "Linux" };
 // What each release file is, in the order it should be offered.
 const KINDS = [
   { test: /-setup\.exe$/i, os: "windows", label: "Installer", ext: ".exe", note: "Recommended. Installs for your user, no admin rights needed.", primary: true },
+  { test: /arm64_installer\.exe$/i, os: "windows", label: "For ARM (experimental)", ext: ".exe", note: "Windows on ARM." },
+  { test: /arm64.*\.msi$/i, os: "windows", label: "MSI for ARM", ext: ".msi", note: "Windows on ARM, for managed installs." },
   { test: /\.msi$/i, os: "windows", label: "MSI package", ext: ".msi", note: "For managed installs and IT deployment." },
   { test: /\.dmg$/i, os: "macos", label: "Disk image", ext: ".dmg", note: "Recommended. Universal: Apple silicon and Intel.", primary: true },
   { test: /\.app\.tar\.gz$/i, os: "macos", label: "App archive", ext: ".app.tar.gz", note: "The app bundle on its own, for scripted installs." },
@@ -62,7 +70,7 @@ const KINDS = [
 
 function classify(asset) {
   const k = KINDS.find((k) => k.test.test(asset.name));
-  return k ? { ...k, order: KINDS.indexOf(k), asset } : null;
+  return k ? { ...k, order: KINDS.indexOf(k) + (/ARM/.test(k.label) ? 100 : 0), asset } : null;
 }
 
 const filesFor = (release, os) => release.assets.map(classify).filter((f) => f && f.os === os).sort((a, b) => a.order - b.order);
@@ -90,151 +98,154 @@ const ICONS = {
 };
 const icon = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-// Fills every [data-version] with the latest version, and every
-// [data-download] button with the right installer for this visitor.
+const isPhone = () => navigator.userAgentData?.mobile || /android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+
+// Fills in the latest version, and points [data-download] at the right
+// installer. Phones can't run SwiftDL, so there it stays a link to #download.
 async function hydrateLatest() {
   const [latest] = await getReleases();
   const os = detectOS();
   document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = `v${version(latest)}`; });
+  document.querySelectorAll("[data-released]").forEach((el) => { el.textContent = `Released ${fmtDate(latest.published_at)}`; });
+  if (isPhone()) { document.getElementById("phone")?.removeAttribute("hidden"); return latest; }
   const main = filesFor(latest, os).find((f) => f.primary);
-  document.querySelectorAll("[data-download]").forEach((el) => {
-    el.href = main ? main.asset.browser_download_url : "download.html";
-    el.querySelector("[data-os]")?.replaceChildren(OS_NAMES[os]);
-    const meta = el.parentElement.querySelector("[data-download-meta]");
-    if (meta && main) meta.textContent = `v${version(latest)} · ${main.ext} · ${fmtSize(main.asset.size)}`;
+  if (main) document.querySelectorAll("[data-download]").forEach((el) => {
+    el.href = main.asset.browser_download_url;
+    el.querySelector("[data-download-label]")?.replaceChildren(`Download for ${OS_NAMES[os]}`);
   });
-  document.querySelectorAll("[data-os-icon]").forEach((el) => { el.innerHTML = icon(os); });
-  document.querySelectorAll("[data-os-logo]").forEach((el) => el.classList.add(`os-${os}`));
-  document.querySelectorAll("[data-download]").forEach((el) => { if (main) el.href = main.asset.browser_download_url; });
   return latest;
 }
 
-// Three platform cells with the real OS logos: the recommended file as the
-// button, the other formats listed under it.
+// Three platforms: the recommended file as the button, up to `max` other
+// formats listed under it.
 const PLATFORM_SUB = { windows: "Windows 10 and 11", macos: "Apple silicon and Intel", linux: "64-bit, most distributions" };
-function renderPlatforms(el, release) {
-  const here = detectOS();
+function renderPlatforms(el, release, max = 9) {
+  const here = isPhone() ? "" : detectOS();
   el.innerHTML = ["windows", "macos", "linux"].map((os) => {
     const files = filesFor(release, os);
     const main = files.find((f) => f.primary) || files[0];
-    const rest = files.filter((f) => f !== main);
-    return `<div class="platform">
-      <div class="flex items-center gap-4">
-        <span class="logo os-${os} size-9 text-ink"></span>
-        <div><div class="text-lg font-medium text-ink">${OS_NAMES[os]}</div><div class="text-[13px] text-muted">${PLATFORM_SUB[os]}</div></div>
-      </div>
-      ${main ? `<a class="btn ${os === here ? "primary" : ""} h-11! w-full" href="${main.asset.browser_download_url}">${icon("download")}Download ${main.ext}<span class="font-normal opacity-55">${fmtSize(main.asset.size)}</span></a>` : `<a class="btn h-11! w-full" href="${release.html_url}">See files on GitHub</a>`}
-      <div>${rest.map((f) => `<a class="alt-link" href="${f.asset.browser_download_url}"><span>${f.label}</span><span class="ext">${f.ext} · ${fmtSize(f.asset.size)}</span></a>`).join("")}</div>
+    const rest = files.filter((f) => f !== main && !(max < 9 && f.label === "MSI for ARM")).slice(0, max);
+    return `<div>
+      <div class="sys"><span class="logo os-${os}"></span><h3>${OS_NAMES[os]}</h3><p>${PLATFORM_SUB[os]}</p></div>
+      ${main ? `<a class="get ${os === here ? "mine" : ""}" href="${esc(main.asset.browser_download_url)}">${icon("download", "ic")}Download ${main.ext}<small>${fmtSize(main.asset.size)}</small></a>` : `<a class="get" href="${esc(release.html_url)}">See files on GitHub</a>`}
+      ${rest.map((f) => `<a class="alt" href="${esc(f.asset.browser_download_url)}">${f.label}<span>${f.ext} · ${fmtSize(f.asset.size)}</span></a>`).join("")}
     </div>`;
   }).join("");
 }
 
-// GitHub stars on the hero button, once there are enough to be worth showing.
+// GitHub stars in the header, once there are enough to be worth showing.
 async function showStars() {
   const el = document.querySelector("[data-stars]");
   if (!el) return;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}`);
     const n = (await r.json()).stargazers_count;
-    if (n >= 10) {
-      el.querySelector("[data-stars-n]").textContent = n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n;
-      el.hidden = false;
-      el.style.display = "contents";
-    }
+    if (n >= 10) { el.textContent = n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n; el.hidden = false; }
   } catch {}
 }
 
-// The segment strips: a file split into parts that fill in, part by part,
-// in a loop. Purely decorative.
-function runStrips() {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelectorAll("[data-strip]").forEach((el) => {
-    const n = 48;
-    el.innerHTML = "<i></i>".repeat(n);
-    const cells = [...el.children];
-    if (reduce) { cells.forEach((c, i) => c.classList.toggle("on", i < 30)); return; }
-    let k = 0;
-    const step = () => {
-      cells.forEach((c, i) => { c.classList.toggle("on", i < k); c.classList.toggle("mid", i >= k && i < k + 3 && k < n); });
-      k = k > n + 8 ? 0 : k + 1;
-    };
-    let t;
-    new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(step, 90); }).observe(el);
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The split demo: a 192 MB file from a server that gives each connection
+// 2 MB/s at most, in real time. A connection that finishes takes half of the
+// biggest part left, like the engine.
+function runDemo() {
+  const $ = (id) => document.getElementById(id);
+  const desk = $("desk");
+  if (!desk) return;
+  const SIZE = 192, STEP = 100;
+  let n = 8, segs = [], state = "idle", timer, last = 0, shown = "";
+  const rate = () => 1.55 + Math.random() * .45;
+  const reset = () => { segs = Array.from({ length: n }, (_, i) => ({ start: SIZE * i / n, pos: SIZE * i / n, end: SIZE * (i + 1) / n, rate: rate() })); };
+  const LABEL = { idle: "Ready", run: "Downloading", paused: "Paused. Progress saved.", offline: "No connection. Progress saved.", done: "Download complete" };
+  const ACT = { idle: "Start download", run: "Pause", paused: "Resume", offline: "Reconnect", done: "Download again" };
+
+  const draw = () => {
+    const done = segs.reduce((a, s) => a + s.pos - s.start, 0);
+    const active = segs.filter((s) => s.pos < s.end);
+    const speed = active.reduce((a, s) => a + s.rate, 0);
+    const pct = state === "done" ? 100 : Math.min(99, Math.floor(done / SIZE * 100));
+    $("d-bar").style.width = `${done / SIZE * 100}%`;
+    $("d-pct").textContent = `${pct}%`;
+    $("d-title").textContent = state === "done" ? "Download complete" : `${pct}% · field-recordings.zip`;
+    $("d-done").textContent = `${Math.round(done)} MB of ${SIZE} MB`;
+    $("d-meta").textContent = state === "run" ? `${speed.toFixed(1)} MB/s · ${Math.max(1, Math.ceil((SIZE - done) / speed))}s left · ${active.length} connection${active.length === 1 ? "" : "s"}`
+      : state === "done" ? "Written straight into the file. Nothing to join." : state === "idle" ? `Up to ${n} connection${n === 1 ? "" : "s"}` : `${Math.round(SIZE - done)} MB left`;
+    $("d-parts").textContent = `${segs.length} part${segs.length === 1 ? "" : "s"}`;
+    $("d-lanes").innerHTML = [...segs].sort((a, b) => a.start - b.start).map((s) =>
+      `<i class="${s.pos >= s.end ? "done" : ""}" style="left:${s.start / SIZE * 100}%;width:calc(${(s.end - s.start) / SIZE * 100}% - 2px);--f:${(s.pos - s.start) / (s.end - s.start) * 100}%"></i>`).join("");
+    if (shown !== state) {
+      shown = state;
+      desk.dataset.state = state;
+      $("d-state").textContent = LABEL[state];
+      $("d-act").textContent = ACT[state];
+      $("wifi").textContent = state === "offline" ? "Reconnect" : "Cut the Wi-Fi";
+      $("wifi").disabled = state !== "run" && state !== "offline";
+    }
+  };
+  const tick = () => {
+    const now = performance.now(), dt = Math.min(.5, (now - last) / 1000);
+    last = now;
+    for (const s of segs) if (s.pos < s.end) s.pos = Math.min(s.end, s.pos + s.rate * dt);
+    let busy = segs.filter((s) => s.pos < s.end);
+    while (n > 1 && busy.length && busy.length < n) {
+      const big = busy.reduce((a, b) => (b.end - b.pos > a.end - a.pos ? b : a));
+      if (big.end - big.pos < 1) break;
+      const mid = (big.pos + big.end) / 2;
+      segs.push({ start: mid, pos: mid, end: big.end, rate: rate() });
+      big.end = mid;
+      busy = segs.filter((s) => s.pos < s.end);
+    }
+    if (!busy.length) go("done"); else draw();
+  };
+  const go = (next) => {
+    clearInterval(timer);
+    state = next;
+    if (state === "run") { last = performance.now(); timer = setInterval(tick, STEP); }
+    draw();
+  };
+
+  $("d-act").onclick = () => { if (state === "done") reset(); go(state === "run" ? "paused" : "run"); };
+  $("wifi").onclick = () => go(state === "offline" ? "run" : "offline");
+  document.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
+    n = Number(b.dataset.n);
+    document.querySelectorAll("[data-n]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    reset();
+    go("run");
+  });
+  reset();
+  draw();
+  if (!reduced()) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); if (state === "idle") go("run"); } }, { threshold: .4 }).observe(desk);
+}
+
+// The paused download on the lighthouse scene.
+function runResume() {
+  const box = document.getElementById("nap");
+  if (!box) return;
+  const SIZE = 6.1, bar = box.querySelector(".bar i"), text = document.getElementById("nap-text"), act = document.getElementById("nap-act");
+  let at = 1.94, timer;
+  act.onclick = () => {
+    const run = box.dataset.state === "paused";
+    clearInterval(timer);
+    box.dataset.state = run ? "run" : "paused";
+    act.textContent = run ? "Pause" : "Resume";
+    text.textContent = `${run ? "Carrying on from" : "Paused at"} ${at.toFixed(2)} GB of ${SIZE.toFixed(2)} GB`;
+    if (run) timer = setInterval(() => { at = at > 6 ? 1.94 : at + .0032; bar.style.width = `${at / SIZE * 100}%`; }, 100);
+  };
+}
+
+// Light and dark screenshots of the app, by day and by night.
+function runLook() {
+  const view = document.getElementById("view");
+  document.querySelectorAll("button[data-look]").forEach((b) => b.onclick = () => {
+    view.dataset.look = b.dataset.look;
+    document.getElementById("view-img").src = `assets/app-${b.dataset.look}.webp`;
+    document.querySelectorAll("button[data-look]").forEach((x) => x.setAttribute("aria-pressed", x === b));
   });
 }
 
-// The connections mockup: a 6.1 GB file over 8 connections. Each part fills
-// at its own pace; a connection that finishes takes half of the biggest part
-// left, like the engine. Loops.
-function runDemo() {
-  const lanes = document.getElementById("m-lanes");
-  if (!lanes) return;
-  const $m = (id) => document.getElementById(id);
-  const SIZE = 6.1;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let segs, t;
-  const reset = () => { segs = Array.from({ length: 8 }, (_, i) => ({ start: i / 8, end: (i + 1) / 8, pos: i / 8, rate: .6 + Math.random() * .8 })); };
-  const draw = (moved = 0) => {
-    segs.sort((a, b) => a.start - b.start);
-    const done = segs.reduce((a, s) => a + (s.pos - s.start), 0);
-    const pct = Math.min(100, Math.floor(done * 100));
-    const active = segs.filter((s) => s.pos < s.end).length;
-    lanes.innerHTML = segs.map((s) => `<span class="slot ${s.pos >= s.end ? "done" : ""}" style="left:calc(${s.start * 100}% + 1px);width:calc(${(s.end - s.start) * 100}% - 2px)"><i style="width:${((s.pos - s.start) / (s.end - s.start)) * 100}%"></i></span>`).join("");
-    $m("m-rows").innerHTML = segs.slice(0, 5).map((s, i) => {
-      const f = (s.pos - s.start) / (s.end - s.start), fin = s.pos >= s.end;
-      return `<div class="crow"><span>${i + 1}</span><span>${((s.pos - s.start) * SIZE * 1024).toFixed(0)} MB</span><span class="mini"><i style="width:${f * 100}%"></i></span><span class="${fin ? "" : "live"}">${fin ? "Done" : "Receiving data…"}</span></div>`;
-    }).join("");
-    $m("m-bar").style.width = `${pct}%`;
-    $m("m-pct").textContent = `${pct}%`;
-    $m("m-title").textContent = `${pct}% · ubuntu-26.04-desktop-amd64.iso`;
-    $m("m-done").textContent = `${(done * SIZE).toFixed(2)} GB of ${SIZE.toFixed(2)} GB`;
-    $m("m-conns").textContent = active;
-    $m("m-parts").textContent = `${active} active · ${segs.length} parts`;
-    if (moved) $m("m-speed").textContent = `${(moved / (.0011 * 8) * 31.9).toFixed(1)} MB/s · ${Math.max(1, Math.round((1 - done) / (moved * 10)))}s left`;
-  };
-  const tick = () => {
-    let moved = 0;
-    for (const s of segs) {
-      if (s.pos >= s.end) continue;
-      const step = Math.min(s.end - s.pos, .0011 * s.rate);
-      s.pos += step; moved += step;
-    }
-    const busy = segs.filter((s) => s.pos < s.end);
-    if (busy.length && busy.length < 8) {
-      const big = busy.sort((a, b) => (b.end - b.pos) - (a.end - a.pos))[0];
-      if (big.end - big.pos > .02) {
-        const mid = big.pos + (big.end - big.pos) / 2;
-        segs.push({ start: mid, end: big.end, pos: mid, rate: .6 + Math.random() * .8 });
-        big.end = mid;
-      }
-    }
-    draw(moved);
-    if (!busy.length) { clearInterval(t); setTimeout(() => { reset(); draw(); t = setInterval(tick, 100); }, 1800); }
-  };
-  reset();
-  if (reduce) { segs.forEach((s) => { s.pos = s.start + (s.end - s.start) * .55; }); draw(.008); return; }
-  draw();
-  new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(tick, 100); }).observe(lanes);
-}
-
-function initChrome() {
-  const header = document.querySelector(".site-header");
-  if (header) {
-    const onScroll = () => header.classList.toggle("scrolled", scrollY > 4);
-    addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add("in", "on");
-      io.unobserve(e.target);
-    }
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
-  const y = document.querySelector("[data-year]");
-  if (y) y.textContent = new Date().getFullYear();
-}
-
-document.addEventListener("DOMContentLoaded", () => { initChrome(); runStrips(); showStars(); });
+  document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
+  showStars();
+});
