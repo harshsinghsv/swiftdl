@@ -202,6 +202,8 @@ export interface Commands {
   snooze_update_version: [{ version: string }, void];
   install_update: [{ version: string }, void];
   check_files_exists: [{ ids: number[] }, number[]];
+  /** The finished downloads among `ids` whose file is gone and whose folder is still there. */
+  missing_downloads: [{ ids: number[] }, number[]];
 }
 export interface Events {
   downloads: Item[];

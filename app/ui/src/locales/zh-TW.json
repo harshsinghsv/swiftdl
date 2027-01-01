@@ -519,5 +519,6 @@
   "You'll see the file's name and size before anything downloads.": "開始下載前，你會先看到檔案名稱和大小。",
   "Your own folders and file types": "你自訂的資料夾和檔案類型",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "手機會透過 Wi-Fi 開啟 SwiftDL 的頁面：在那裡貼上連結，就會下載到這台電腦，還能查看和暫停下載。",
-  "Unsaved changes": "未儲存的變更"
+  "Unsaved changes": "未儲存的變更",
+  "Remove missing files": "移除遺失的檔案"
 }

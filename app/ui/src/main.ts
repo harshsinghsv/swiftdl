@@ -64,6 +64,8 @@ const state: State = {
   speedHist: new Map(), integration: null,
 };
 const missingIds = new Set<number>();
+/** Finished downloads whose file is gone and whose folder is still there, so they can be removed. */
+const removableMissing = new Set<number>();
 let missingFetchTimer: number | null = null;
 
 const settings = (): Settings => state.settings as Settings;
@@ -125,6 +127,7 @@ async function refreshMissing() {
   try {
     const ids = visible().filter((i) => i.status === "completed").map((i) => i.id);
     if (!ids.length) {
+      removableMissing.clear();
       if (missingIds.size) {
         const prev = new Set(missingIds);
         missingIds.clear();
@@ -134,6 +137,7 @@ async function refreshMissing() {
           if (el && it) updateRow(el, it);
         }
       }
+      updateMissingButtons();
       return;
     }
     const existing = await invoke("check_files_exists", { ids });
@@ -152,8 +156,23 @@ async function refreshMissing() {
         if (el && it) updateRow(el, it);
       }
     }
+    // Only files whose folder is still there can be removed; one on an
+    // unplugged drive is tagged Missing file but has nothing to clean up.
+    const can = nowMissing.length ? await invoke("missing_downloads", { ids: nowMissing }) : [];
+    removableMissing.clear();
+    for (const id of can) removableMissing.add(id);
+    updateMissingButtons();
   } catch {
     // silent drop
+  }
+}
+
+/** The Remove missing files button sits in the Completed header, next to Clear. */
+function updateMissingButtons() {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-remove-missing]")) {
+    b.hidden = removableMissing.size === 0;
+    const label = t("Remove missing files");
+    if (b.title !== label) { b.title = label; b.setAttribute("aria-label", label); b.innerHTML = `${icon("trash")}<span>${label}</span>`; }
   }
 }
 
@@ -400,10 +419,11 @@ function renderList(still: boolean) {
     let h = headEls.get(g.s);
     if (!h) {
       h = document.createElement("div"); h.className = "ghead num";
-      h.innerHTML = `<span>${g.title}</span><span></span>${g.s === "completed" ? `<button type="button" class="btn quiet" data-clear title="${t("Remove finished downloads from the list (the files stay)")}">${t("Clear")}</button>` : ""}`;
+      h.innerHTML = `<span>${g.title}</span><span></span>${g.s === "completed" ? `<button type="button" class="btn quiet" data-remove-missing hidden></button><button type="button" class="btn quiet" data-clear title="${t("Remove finished downloads from the list (the files stay)")}">${t("Clear")}</button>` : ""}`;
       headEls.set(g.s, h);
     }
     put(h.children[1], g.s === "completed" ? `${g.items.length} · ${bytes(g.items.reduce((s, i) => s + (i.size || 0), 0))}` : String(g.items.length));
+    if (g.s === "completed") updateMissingButtons();
     want.push(h);
     for (const it of g.items) {
       let el = rowEls.get(it.id);
@@ -644,9 +664,10 @@ function remove(items: Item[]) {
   if (!items.length) return;
   const ids = items.map((i) => i.id), live = items.filter(isActive).map((i) => i.id);
   pause(live);
-  ids.forEach((id) => { removing.add(id); revive.delete(id); state.picked.delete(id); });
+  ids.forEach((id) => { removing.add(id); revive.delete(id); state.picked.delete(id); missingIds.delete(id); removableMissing.delete(id); });
   state.items = state.items.filter((i) => !removing.has(i.id));
   render();
+  updateMissingButtons();
   let open = true;
   const commit = () => {
     if (!open) return;
@@ -664,6 +685,7 @@ function remove(items: Item[]) {
       // Pausing can take a moment, so these start again once they have stopped (see ingest).
       live.forEach((id) => revive.add(id));
       ingest((await invoke("get_state")).items);
+      void refreshMissing();
     },
   });
 }
@@ -848,6 +870,7 @@ document.addEventListener("contextmenu", (e) => { if (!target(e).closest<HTMLEle
 let before: number | null = null; // what was open before a click, for a double click
 $("rows").addEventListener("click", (e) => {
   if (target(e).closest("[data-clear]")) return remove(visible().filter((i) => i.status === "completed"));
+  if (target(e).closest("[data-remove-missing]")) return remove(state.items.filter((i) => removableMissing.has(i.id)));
   const row = target(e).closest<HTMLElement>(".item"), it = row ? byId(Number(row.dataset.id)) : undefined;
   if (!it) return;
   const ins = target(e).closest<HTMLElement>("[data-ins]");
@@ -1804,6 +1827,7 @@ function ingest(items: Item[]) {
   const ids = new Set(items.map((i) => i.id));
   for (const id of removing) if (!ids.has(id)) removing.delete(id);
   state.items = items.filter((i) => !removing.has(i.id));
+  for (const id of missingIds) if (!state.items.some((i) => i.id === id)) { missingIds.delete(id); removableMissing.delete(id); }
   const done: Item[] = [];
   for (const it of state.items) {
     if (it.status === "completed" && ["downloading", "queued"].includes(was.get(it.id) || "")) done.push(it);

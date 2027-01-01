@@ -379,6 +379,7 @@
   "Receiving": "Receiving",
   "Remove": "Remove",
   "Remove finished downloads from the list (the files stay)": "Remove finished downloads from the list (the files stay)",
+  "Remove missing files": "Remove missing files",
   "Remove speed limit": "Remove speed limit",
   "Remove?": "Remove?",
   "Removed {n} downloads": {

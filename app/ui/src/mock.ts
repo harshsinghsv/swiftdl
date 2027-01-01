@@ -235,6 +235,13 @@ declare global { interface Window { __video?: unknown } }
       if (location.search.includes("missing")) return ids.filter((id) => id % 2 === 1);
       return ids;
     },
+    missing_downloads: ({ ids }: { ids: number[] }) => {
+      // Same as the real backend: only files whose folder is still there.
+      // ?unplugged also tags the even ids, as if their drive were unplugged;
+      // those can't be removed, so the button has nothing to do.
+      if (!location.search.includes("missing") || location.search.includes("unplugged")) return [];
+      return ids.filter((id) => id % 2 === 0);
+    },
     grab_page: async () => [
       { url: "https://example.com/guide.pdf", name: "guide.pdf" }, { url: "https://example.com/report.docx", name: "report.docx" },
       { url: "https://example.com/photo1.jpg", name: "photo1.jpg" }, { url: "https://example.com/photo2.jpg", name: "photo2.jpg" },

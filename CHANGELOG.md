@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Show window** opens a download's own window again after you close it: in the opened download, or in its right-click menu (#114).
+- **Remove missing files** in the Completed header removes finished downloads whose file is no longer at its saved location from the list. The files themselves are left alone, and the removal can be undone.
 
 ### Changed
 - **Settings** is a page in the main window instead of a pop-up, in the same style as the download list. Its tabs are sorted by what they set, and Save and Cancel only show once something has changed.

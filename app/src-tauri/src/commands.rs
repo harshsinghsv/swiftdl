@@ -156,6 +156,14 @@ pub fn check_files_exists(m: Mgr, ids: Vec<u64>) -> Vec<u64> {
     m.files_exists(&ids)
 }
 
+/// Returns the finished downloads among `ids` whose file is no longer at
+/// its saved location. They are removed with the usual `remove` command, so
+/// the list's Undo keeps working.
+#[tauri::command]
+pub fn missing_downloads(m: Mgr, ids: Vec<u64>) -> Vec<u64> {
+    m.missing_downloads(&ids)
+}
+
 #[tauri::command]
 pub fn open_file(m: Mgr, id: u64) -> Result<(), String> {
     let item = m.item(id).ok_or("not found")?;

@@ -645,6 +645,21 @@ impl DownloadManager {
             .collect()
     }
 
+    /// Returns the ids among `ids` that are finished downloads whose file
+    /// is no longer at its saved location (it was moved or deleted). The
+    /// items are copied out under the lock and checked after it is
+    /// released, so a slow drive doesn't hold up the list.
+    pub fn missing_downloads(&self, ids: &[u64]) -> Vec<u64> {
+        if ids.is_empty() {
+            return Vec::new();
+        }
+        let snapshot: Vec<Item> = {
+            let g = self.inner.lock().unwrap();
+            g.items.iter().filter(|it| ids.contains(&it.id)).cloned().collect()
+        };
+        gone_ids(&snapshot, ids)
+    }
+
     /// A download arrived from the browser extension. Like IDM, it gets its
     /// own small "New download" window rather than the main window.
     /// Starts looking a YouTube video up, so its download starts at once.
@@ -1844,6 +1859,31 @@ fn plain_name(name: &str) -> String {
     format!("{stem}{ext}")
 }
 
+/// The ids among `ids` that are finished downloads whose file is no longer
+/// at its saved location. A path whose volume/folder is itself gone (an
+/// unplugged drive, a deleted folder) doesn't count: the file may come
+/// back, and the record should wait for it.
+fn gone_ids(items: &[Item], ids: &[u64]) -> Vec<u64> {
+    items
+        .iter()
+        .filter(|it| {
+            it.status == Status::Completed && ids.contains(&it.id) && file_is_gone(&it.path)
+        })
+        .map(|it| it.id)
+        .collect()
+}
+
+/// True when the file isn't at `path` any more, but the folder it was saved
+/// in is still there. A missing folder means the drive may be unplugged or
+/// the whole folder moved: the file may come back, so leave the record.
+fn file_is_gone(path: &Path) -> bool {
+    if path.exists() {
+        return false;
+    }
+    path.parent()
+        .is_none_or(|dir| dir.as_os_str().is_empty() || dir.exists())
+}
+
 fn remove_temp_files(path: &Path) {
     crate::media::cleanup(path);
     let _ = std::fs::remove_file(swiftdl_engine::part_path(path));
@@ -2056,6 +2096,42 @@ mod files_exists_tests {
         assert!(mgr.files_exists(&[]).is_empty());
         assert!(mgr.files_exists(&[2]).is_empty());
         assert!(mgr.files_exists(&[3]).is_empty());
+        let _ = std::fs::remove_dir_all(&tmp_root);
+    }
+
+    #[test]
+    fn finds_finished_downloads_whose_file_is_gone() {
+        let tmp_root = std::env::temp_dir().join(format!("swiftdl-gone-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp_root);
+        let existing = tmp_root.join("exists.bin");
+        std::fs::write(&existing, b"x").unwrap();
+        let missing = tmp_root.join("gone.bin");
+        let items = vec![
+            make_item(1, existing, Status::Completed),
+            make_item(2, missing, Status::Completed),
+            make_item(3, tmp_root.join("queued.bin"), Status::Queued),
+        ];
+        // Only the finished download whose file is gone.
+        assert_eq!(super::gone_ids(&items, &[1, 2, 3, 999]), vec![2]);
+        assert!(super::gone_ids(&items, &[]).is_empty());
+        assert!(super::gone_ids(&items, &[1]).is_empty());
+        assert!(super::gone_ids(&items, &[3]).is_empty());
+        let _ = std::fs::remove_dir_all(&tmp_root);
+    }
+
+    #[test]
+    fn a_missing_folder_leaves_the_record_alone() {
+        // The file is gone but its folder is too (an unplugged drive, a moved
+        // folder): the file may come back, so the record stays.
+        let tmp_root = std::env::temp_dir().join(format!("swiftdl-gone-folder-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp_root);
+        assert!(!super::file_is_gone(&tmp_root.join("file.bin")));
+        // The folder is there and the file isn't: the file was moved or deleted.
+        std::fs::create_dir_all(&tmp_root).unwrap();
+        assert!(super::file_is_gone(&tmp_root.join("file.bin")));
+        // The file is there: nothing to do.
+        std::fs::write(tmp_root.join("there.bin"), b"x").unwrap();
+        assert!(!super::file_is_gone(&tmp_root.join("there.bin")));
         let _ = std::fs::remove_dir_all(&tmp_root);
     }
 

@@ -145,6 +145,8 @@ kbd { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; b
 .ghead { display: flex; align-items: center; gap: 7px; height: 38px; padding: 8px 10px 0; color: var(--muted); font-weight: 550; font-size: 12.5px; }
 .ghead span + span { font-weight: 450; }
 .ghead .btn { height: 26px; padding: 0 9px; margin-block: 0; margin-inline: auto -4px; font-size: 12.5px; border-radius: 8px; }
+.ghead .btn + .btn { margin-inline-start: 0; }
+.ghead .btn svg.ic { width: 14px; height: 14px; }
 .item { border-radius: 12px; margin-bottom: 4px; }
 /* Rows off screen cost nothing, so a list of thousands stays quick. */
 .item:not(.open) { content-visibility: auto; contain-intrinsic-size: auto 56px; }

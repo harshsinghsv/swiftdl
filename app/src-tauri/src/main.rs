@@ -203,6 +203,7 @@ fn main() {
             commands::restart,
             commands::remove,
             commands::check_files_exists,
+            commands::missing_downloads,
             commands::open_file,
             commands::open_folder,
             commands::set_settings,
