@@ -1385,7 +1385,7 @@ function nextPending() {
 }
 
 // ---------- settings ----------
-// Interface size: the whole window scales (the download windows keep their size).
+// Interface size: the whole window scales. The download windows follow once it is saved (#117).
 // The whole page is zoomed by the app: CSS zoom made the layout taller than the
 // window, cutting off its bottom when maximized (#29).
 const applyScale = (pct?: number) => { invoke("set_zoom", { percent: pct && pct >= 80 && pct <= 160 ? pct : 100 }).catch(() => {}); };
