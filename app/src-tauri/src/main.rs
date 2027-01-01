@@ -46,9 +46,8 @@ pub fn show_main_window(app: &AppHandle) {
 
 /// Sets the main window's interface size, in percent (80-160).
 pub fn main_zoom(app: &AppHandle, percent: u32) {
-    let pct = if (80..=160).contains(&percent) { percent } else { 100 };
     if let Some(w) = app.get_webview_window("main") {
-        let _ = w.set_zoom(f64::from(pct) / 100.0);
+        let _ = w.set_zoom(windows::zoom_factor(percent));
     }
 }
 
@@ -148,6 +147,7 @@ fn main() {
             // Before the window is shown, so it opens where it was left.
             windows::restore_main(app.handle());
             main_zoom(app.handle(), mgr.settings().ui_scale);
+            windows::set_card_zoom(app.handle(), mgr.settings().ui_scale);
             if let Err(e) = build_tray(app.handle()) {
                 crate::log::line(&format!("tray icon not available: {e:#}"));
             }

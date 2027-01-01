@@ -433,7 +433,8 @@ impl DownloadManager {
         if let Err(e) = crate::browser::offer_extension(settings.offer_extension) {
             crate::log::line(&format!("could not update browser extension offer: {e:#}"));
         }
-        // Open windows (download windows) follow the theme at once.
+        // Open windows (download windows) follow the interface size and theme at once.
+        crate::windows::set_card_zoom(&self.app, settings.ui_scale);
         let _ = self.app.emit("settings", &settings);
         {
             let mut g = self.inner.lock().unwrap();

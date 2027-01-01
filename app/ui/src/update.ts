@@ -66,6 +66,12 @@ async function fit() {
 }
 new ResizeObserver(fit).observe(view);
 window.addEventListener("load", () => [100, 400, 1200].forEach((t) => setTimeout(fit, t)));
+// Another interface size, or a screen with another scale: the same card takes
+// another number of screen pixels, so its window has to be sized again.
+let ratio = devicePixelRatio;
+const rescale = () => { room = Infinity; shown = 0; void fit(); };
+window.addEventListener("resize", () => { if (devicePixelRatio !== ratio) { ratio = devicePixelRatio; rescale(); } });
+let uiScale = 0;
 
 const setTitle = (s: string) => { if (document.title === s) return; document.title = s; currentWindow()?.setTitle(s); };
 const closeWindow = () => (currentWindow() ? currentWindow()!.close() : window.close());
@@ -298,7 +304,11 @@ invoke("get_state").then((s) => {
   window.setTheme(s.settings.theme);
   if (update) render();
 }).catch(() => {});
-listen("settings", (e) => window.setTheme(e.payload.theme)).catch(() => {});
+listen("settings", (e) => {
+  window.setTheme(e.payload.theme);
+  // Not every system tells the page about it, so look once it has taken effect.
+  if (uiScale !== e.payload.uiScale) { uiScale = e.payload.uiScale; setTimeout(rescale, 200); }
+}).catch(() => {});
 
 // ---------- events ----------
 listen("update", async (e) => {

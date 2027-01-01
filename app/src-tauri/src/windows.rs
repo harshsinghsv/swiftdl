@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
@@ -117,12 +117,37 @@ fn grow_up(top: i32, old_height: u32, height: u32, top_limit: i32) -> (i32, u32)
     (new_top.max(top_limit.min(top)), height)
 }
 
-/// How many screen pixels one of the page's pixels takes. On Windows the page
-/// knows best: "Text size" in the accessibility settings enlarges everything
-/// in it on top of the screen's `scale`, and a window sized by the screen
-/// alone would cut the card off (#95).
-fn page_scale(scale: f64, ratio: f64) -> f64 {
-    if cfg!(windows) && ratio.is_finite() && (0.5..=16.0).contains(&ratio) { ratio } else { scale }
+/// The interface size the small windows show, in percent (#117).
+static CARD_ZOOM: AtomicU32 = AtomicU32::new(100);
+
+/// An interface size as a factor. One outside what Settings offers counts as 100%.
+pub fn zoom_factor(percent: u32) -> f64 {
+    if (80..=160).contains(&percent) { f64::from(percent) / 100.0 } else { 1.0 }
+}
+
+fn card_zoom() -> f64 {
+    zoom_factor(CARD_ZOOM.load(Ordering::SeqCst))
+}
+
+/// Shows the small windows at this interface size, those already open too.
+/// Their pages then ask for a window that fits (see `fit`).
+pub fn set_card_zoom(app: &AppHandle, percent: u32) {
+    if CARD_ZOOM.swap(percent, Ordering::SeqCst) == percent {
+        return;
+    }
+    for (label, w) in app.webview_windows() {
+        if is_download_card(&label) || is_update_card(&label) {
+            let _ = w.set_zoom(card_zoom());
+        }
+    }
+}
+
+/// How many screen pixels one of the page's pixels takes: the screen's `scale`
+/// times the interface size. On Windows the page knows best: "Text size" in the
+/// accessibility settings enlarges everything in it on top of both, and a
+/// window sized without it would cut the card off (#95).
+fn page_scale(scale: f64, zoom: f64, ratio: f64) -> f64 {
+    if cfg!(windows) && ratio.is_finite() && (0.5..=16.0).contains(&ratio) { ratio } else { scale * zoom }
 }
 
 /// The left edge of a window that becomes `width` wide around its middle,
@@ -161,7 +186,7 @@ pub fn fit(w: &WebviewWindow, height: f64, ratio: f64) -> tauri::Result<f64> {
         return Ok(f64::MAX);
     }
     let (scale, pos, size) = (w.scale_factor()?, w.outer_position()?, w.outer_size()?);
-    let scale = page_scale(scale, ratio);
+    let scale = page_scale(scale, card_zoom(), ratio);
     let height = (height.clamp(120.0, 1200.0) * scale).round() as u32;
     let width = (WINDOW_WIDTH * scale).round() as u32;
     let (limits, sides) = w.current_monitor()?.map_or(((i32::MIN, i32::MAX), (i32::MIN, i32::MAX)), |m| {
@@ -233,7 +258,7 @@ fn place(app: &AppHandle, w: &WebviewWindow) {
         let _ = w.center();
         return;
     };
-    let (area, scale) = (m.work_area(), m.scale_factor());
+    let (area, scale) = (m.work_area(), m.scale_factor() * card_zoom());
     let others = app.webview_windows().keys().filter(|l| is_download_card(l) && *l != w.label()).count();
     let size = ((WINDOW_WIDTH * scale).round() as u32, (WINDOW_HEIGHT * scale).round() as u32);
     let (x, y) = center((area.position.x, area.position.y, area.size.width, area.size.height), size, others, scale);
@@ -249,7 +274,7 @@ fn place_update(app: &AppHandle, w: &WebviewWindow) {
         let _ = w.center();
         return;
     };
-    let (area, scale) = (m.work_area(), m.scale_factor());
+    let (area, scale) = (m.work_area(), m.scale_factor() * card_zoom());
     let size = ((WINDOW_WIDTH * scale).round() as u32, (WINDOW_HEIGHT * scale).round() as u32);
     let (x, y) = bottom_right((area.position.x, area.position.y, area.size.width, area.size.height), size);
     let _ = w.set_position(PhysicalPosition::new(x, y));
@@ -672,6 +697,7 @@ pub fn open_update(app: &AppHandle, title: &str) -> tauri::Result<()> {
             .build();
         match built {
             Ok(w) => {
+                let _ = w.set_zoom(card_zoom());
                 place_update(&app, &w);
                 show_without_focus(&w);
             }
@@ -710,6 +736,7 @@ pub fn open(app: &AppHandle, label: &str, query: &str, title: &str) -> tauri::Re
             .build();
         match built {
             Ok(w) => {
+                let _ = w.set_zoom(card_zoom());
                 place(&app, &w);
                 bring_to_front(&w);
             }
@@ -755,11 +782,15 @@ mod tests {
     fn a_card_follows_the_page_when_windows_enlarges_text() {
         // Text at 120% on a screen at 125%: the page's pixels are 1.5 wide.
         let expected = if cfg!(windows) { 1.5 } else { 1.25 };
-        assert_eq!(page_scale(1.25, 1.5), expected);
+        assert_eq!(page_scale(1.25, 1.0, 1.5), expected);
         // A ratio that makes no sense leaves the screen's own.
         for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, 400.0] {
-            assert_eq!(page_scale(1.25, bad), 1.25);
+            assert_eq!(page_scale(1.25, 1.0, bad), 1.25);
+            // The interface size still counts (#117).
+            assert_eq!(page_scale(1.25, 1.5, bad), 1.875);
         }
+        // Only the sizes Settings offers are used.
+        assert_eq!([90, 150, 0, 500].map(zoom_factor), [0.9, 1.5, 1.0, 1.0]);
         // It widens around its middle, stays put at the same width, and
         // stays on the screen.
         assert_eq!(widen_around_middle(690, 540, 648, (0, 1920)), 636);

@@ -81,10 +81,14 @@ window.addEventListener("load", () => [100, 400, 1200].forEach((t) => setTimeout
 // restored. Send the current height again once focus returns; resetting
 // shown makes fit() do that even if the height itself hasn't changed since
 // it was last sent.
-window.addEventListener("focus", () => {
-  shown = 0;
-  void fit();
-});
+window.addEventListener("focus", () => refit());
+// Another interface size, or a screen with another scale: the same card takes
+// another number of screen pixels, so its window has to be sized again.
+let ratio = devicePixelRatio;
+const refit = () => { shown = 0; void fit(); };
+const rescale = () => { room = Infinity; refit(); };
+window.addEventListener("resize", () => { if (devicePixelRatio !== ratio) { ratio = devicePixelRatio; rescale(); } });
+let uiScale = 0;
 
 const setTitle = (s: string) => { if (document.title === s) return; document.title = s; currentWindow()?.setTitle(s); };
 const closeWindow = () => (currentWindow() ? currentWindow()!.close() : window.close());
@@ -514,7 +518,11 @@ document.addEventListener("contextmenu", (e) => { if (!(e.target as HTMLElement)
 
 // Theme: the saved choice, and any change made in Settings while open.
 invoke("get_state").then((s) => window.setTheme(s.settings.theme)).catch(() => {});
-listen("settings", (e) => window.setTheme(e.payload.theme));
+listen("settings", (e) => {
+  window.setTheme(e.payload.theme);
+  // Not every system tells the page about it, so look once it has taken effect.
+  if (uiScale !== e.payload.uiScale) { uiScale = e.payload.uiScale; setTimeout(rescale, 200); }
+});
 
 if (params.has("confirm")) confirmView(Number(params.get("confirm")));
 else if (params.has("id")) progressView(Number(params.get("id")));
