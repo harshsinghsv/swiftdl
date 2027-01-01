@@ -5,6 +5,10 @@ on:
     branches: [main, master]
   pull_request:
 
+# It only reads the code, builds it and runs the tests (#118).
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-22.04
