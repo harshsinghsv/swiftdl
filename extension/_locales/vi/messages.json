@@ -42,7 +42,7 @@
     "message": "Kết nối qua cổng"
   },
   "portHelp": {
-    "message": "Trong Cài đặt SwiftDL, mục Tốc độ, bật API cục bộ và sao chép mã bí mật. SwiftDL phải đang chạy."
+    "message": "Trong Cài đặt SwiftDL, mục Kết nối, bật API cục bộ và sao chép mã bí mật. SwiftDL phải đang chạy."
   },
   "port": {
     "message": "Cổng"

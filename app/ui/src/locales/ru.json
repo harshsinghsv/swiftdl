@@ -273,7 +273,7 @@
   "Images": "Изображения",
   "In Claude Desktop, add this in Settings → Developer → Edit Config, then restart it. Then try: “Download the latest Ubuntu ISO with SwiftDL.”": "В Claude Desktop добавьте это в Settings → Developer → Edit Config и перезапустите его. Затем попробуйте: «Загрузи последний образ Ubuntu через SwiftDL».",
   "In progress": "В процессе",
-  "In SwiftDL's Settings, under Speed, turn on Local API and copy the secret. SwiftDL must be running.": "В настройках SwiftDL, на вкладке «Скорость», включите «Локальный API» и скопируйте секрет. SwiftDL должен быть запущен.",
+  "In SwiftDL's Settings, under Connections, turn on Local API and copy the secret. SwiftDL must be running.": "В настройках SwiftDL, на вкладке «Соединения», включите «Локальный API» и скопируйте секрет. SwiftDL должен быть запущен.",
   "Increase": "Увеличить",
   "Install": "Установить",
   "Install and restart": "Установить и перезапустить",

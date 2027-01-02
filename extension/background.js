@@ -29,7 +29,7 @@ async function log(event) {
 // The texts, in the browser's language (_locales).
 const t = (id, v = {}) => (chrome.i18n?.getMessage(id) || id).replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
 
-// The app's local API (Settings > Remote control) is a second way to reach it,
+// The app's local API (Settings > Connections) is a second way to reach it,
 // for when the browser can't use the native helper. Port and secret are kept
 // on this computer only.
 const apiConfig = async () => {

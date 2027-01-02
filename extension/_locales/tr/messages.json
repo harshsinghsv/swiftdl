@@ -42,7 +42,7 @@
     "message": "Bunun yerine bağlantı noktasıyla bağlan"
   },
   "portHelp": {
-    "message": "SwiftDL Ayarları'nda, Hız altında Yerel API'yi açın ve gizli anahtarı kopyalayın. SwiftDL çalışıyor olmalıdır."
+    "message": "SwiftDL Ayarları'nda, Bağlantılar altında Yerel API'yi açın ve gizli anahtarı kopyalayın. SwiftDL çalışıyor olmalıdır."
   },
   "port": {
     "message": "Bağlantı noktası"

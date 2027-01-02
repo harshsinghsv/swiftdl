@@ -217,7 +217,7 @@ The SwiftDL extension works in **Chrome, Edge, Brave, Vivaldi and Firefox**, and
 
 Use that folder rather than a copy: it stays in place while SwiftDL is installed and is refreshed when SwiftDL updates. If you don't have the app installed, `swiftdl-extension.zip` on the [latest release](https://github.com/harshsinghsv/swiftdl/releases/latest) has the same files.
 
-**Portable copy, or SwiftDL running as administrator?** The extension normally reaches SwiftDL through a helper that the installer registers with your browser. Where that isn't possible, turn on **Remote control** in SwiftDL's Settings and enter its port and secret under **Connect through a port instead** in the extension's popup.
+**Portable copy, or SwiftDL running as administrator?** The extension normally reaches SwiftDL through a helper that the installer registers with your browser. Where that isn't possible, turn on **Local API** in SwiftDL's **Settings → Connections** and enter its port and secret under **Connect through a port instead** in the extension's popup.
 
 Once the extension is on the Chrome Web Store, SwiftDL will offer it automatically: Chrome, Edge and Brave show a one-time **New extension added** prompt and you click **Enable**. No browser lets an app install an extension silently.
 
@@ -256,7 +256,7 @@ Yes, when they come from the browser extension. It passes the site's cookies, re
 <details>
 <summary><b>Can I control it from my phone or a script?</b></summary>
 
-Yes. Turn on **Remote control** in Settings. SwiftDL then answers aria2's API, so tools like AriaNg and your own scripts can add and manage downloads, and it serves a small web page for following downloads from your phone. It's off by default, every call needs your secret, and it only listens on your computer unless you allow your local network.
+Yes. Turn on **Local API** in **Settings → Connections**. SwiftDL then answers aria2's API, so tools like AriaNg and your own scripts can add and manage downloads, and it serves a small web page for following downloads from your phone. It's off by default, every call needs your secret, and it only listens on your computer unless you allow your local network.
 </details>
 
 <details>

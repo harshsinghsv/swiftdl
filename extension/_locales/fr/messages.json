@@ -42,7 +42,7 @@
     "message": "Se connecter par un port"
   },
   "portHelp": {
-    "message": "Dans les paramètres de SwiftDL, sous Vitesse, activez l'API locale et copiez le secret. SwiftDL doit être ouvert."
+    "message": "Dans les paramètres de SwiftDL, sous Connexions, activez l'API locale et copiez le secret. SwiftDL doit être ouvert."
   },
   "port": {
     "message": "Port"

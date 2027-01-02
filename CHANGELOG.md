@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The browser extension's hint for connecting through a port names the right Settings tab, **Connections**.
+
 ## [0.10.0] - 2027-01-02
 
 ### Added

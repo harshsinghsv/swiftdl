@@ -42,7 +42,7 @@
     "message": "改用連接埠連線"
   },
   "portHelp": {
-    "message": "在 SwiftDL 設定的「速度」中開啟「本機 API」並複製密鑰。SwiftDL 必須正在執行。"
+    "message": "在 SwiftDL 設定的「連線數」中開啟「本機 API」並複製密鑰。SwiftDL 必須正在執行。"
   },
   "port": {
     "message": "連接埠"
