@@ -282,7 +282,7 @@ function show(v: string) {
 function renderHeader(list: Item[]) {
   const live = state.items.filter((i) => i.status === "downloading"), waiting = state.items.filter((i) => i.status === "queued").length;
   const total = live.reduce((s, i) => s + (i.speed || 0), 0), lim = state.settings?.speedLimitKib || 0;
-  put($("sub"), (live.length ? (total > 0 ? t("{n} downloading at {speed}", { n: live.length, speed: speed(total) }) : t("{n} downloading", { n: live.length })) : waiting ? t("{n} waiting", { n: waiting }) : t("Nothing is downloading"))
+  put($("sub"), (live.length ? (total > 0 ? t("{n} downloading at {speed}", { n: live.length, speed: speed(total) }) : t("{n} downloading", { n: live.length })) : waiting ? t("{n} waiting", { n: waiting }) : state.version ? t("Version {version}", { version: state.version }) : "")
     + (lim && live.length ? ` · ${t("Speed limit: {speed}", { speed: speed(lim * 1024) })}` : ""));
   // One button: pause while anything is going, resume otherwise.
   const all = $("btn-all"), going = list.some(isActive), can = going || list.some(canResume);

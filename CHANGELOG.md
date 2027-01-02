@@ -12,6 +12,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - **Settings** is a page in the main window instead of a pop-up, in the same style as the download list. Its tabs are sorted by what they set, and Save and Cancel only show once something has changed.
+- The line under the SwiftDL name shows the version when nothing is downloading or waiting (#122).
 
 ### Fixed
 - **Interface size** also applies to the small windows: New download, a download's own window and the update card, including ones already open (#117).
