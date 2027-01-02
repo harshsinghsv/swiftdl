@@ -90,6 +90,10 @@ const ICONS = {
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/>',
   chevDown: '<path d="m6 9.5 6 6 6-6"/>',
+  chevRight: '<path d="m9.5 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  min: '<path d="M6 12h12"/>',
+  max: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   folder: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H9l2 2h7.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   check: '<path d="m5.5 12.5 4 4 9-9"/>',
@@ -135,7 +139,7 @@ async function hydrateLatest() {
 }
 
 // The three systems side by side: the recommended file as the button, the
-// other formats listed under it. The visitor's own system gets the solid one.
+// other formats listed above it. The visitor's own system is picked out.
 const PLATFORM_SUB = { windows: "Windows 10 and 11", macos: "Apple silicon and Intel", linux: "64-bit, most distributions" };
 function renderPlatforms(el, release) {
   const here = isMobile() ? "" : detectOS();
@@ -143,12 +147,12 @@ function renderPlatforms(el, release) {
     const files = filesFor(release, os);
     const main = files.find((f) => f.primary) || files[0];
     const rest = files.filter((f) => f !== main);
-    return `<div class="platform">
+    return `<div class="platform ${os === here ? "here" : ""}">
       <span class="logo os-${os}"></span>
       <h3>${OS_NAMES[os]}</h3>
       <p>${PLATFORM_SUB[os]}</p>
-      ${main ? `<a class="btn ${os === here ? "primary" : ""}" href="${esc(main.asset.browser_download_url)}">Download ${main.ext}<small>${fmtSize(main.asset.size)}</small></a>` : `<a class="btn" href="${esc(release.html_url)}">See files on GitHub</a>`}
       <div class="alts">${rest.map((f) => `<a href="${esc(f.asset.browser_download_url)}"><span>${f.label}</span><small>${f.ext}<i> · ${fmtSize(f.asset.size)}</i></small></a>`).join("")}</div>
+      ${main ? `<a class="btn ${os === here ? "primary" : ""}" href="${esc(main.asset.browser_download_url)}">Download ${main.ext}<small>${fmtSize(main.asset.size)}</small></a>` : `<a class="btn" href="${esc(release.html_url)}">See files on GitHub</a>`}
     </div>`;
   }).join("");
 }
