@@ -208,7 +208,7 @@
   "Images": "圖片",
   "In Claude Desktop, add this in Settings → Developer → Edit Config, then restart it. Then try: “Download the latest Ubuntu ISO with SwiftDL.”": "在 Claude Desktop 中，把它加到 Settings → Developer → Edit Config，然後重新啟動。接著試試：「用 SwiftDL 下載最新的 Ubuntu ISO。」",
   "In progress": "進行中",
-  "In SwiftDL's Settings, under Speed, turn on Local API and copy the secret. SwiftDL must be running.": "在 SwiftDL 設定的「速度」中開啟「本機 API」並複製密鑰。SwiftDL 必須正在執行。",
+  "In SwiftDL's Settings, under Connections, turn on Local API and copy the secret. SwiftDL must be running.": "在 SwiftDL 設定的「連線數」中開啟「本機 API」並複製密鑰。SwiftDL 必須正在執行。",
   "Increase": "增加",
   "Install": "安裝",
   "Install and restart": "安裝並重新啟動",
