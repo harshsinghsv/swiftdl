@@ -71,7 +71,7 @@ developer or to any third party.
 When you start a download, the add-on passes the download's address, the page
 it came from, the site's cookies for that address and your browser's user agent
 to the SwiftDL desktop app running on your own computer, through Firefox's
-native messaging. SwiftDL uses them only to download that file and deletes the
+native messaging or, if you set it up, a port on your own computer. SwiftDL uses them only to download that file and deletes the
 cookies when the download completes. The add-on also notes which video and
 audio files a page loads, kept in memory for the current session, to offer them
 in its video button.
@@ -85,28 +85,40 @@ files you chose. There are no analytics, accounts or telemetry.
 
 SwiftDL Integration is the browser half of SwiftDL, an open-source desktop
 download manager (https://github.com/harshsinghsv/swiftdl). The add-on's code
-is in `extension/`; it is plain JavaScript with no build step, minification or
-remote code, so the uploaded files are the source.
+is in `extension/`; it is plain JavaScript with no build step, minification,
+libraries or remote code, so the uploaded files are the source. Only
+`manifest.json` is adapted for Firefox.
 
 Why each permission is needed:
 
 - `nativeMessaging`: hands downloads to the SwiftDL desktop app
   (host `com.swiftdl.host`). This is the add-on's core purpose.
-- `downloads`: notices downloads started in Firefox, pauses them and cancels
-  the Firefox copy once SwiftDL has taken over (or resumes it if the app isn't
-  available).
+- `downloads`: notices downloads started in Firefox and cancels Firefox's copy
+  when SwiftDL takes over. If the app can't be reached, Firefox downloads the
+  file instead.
 - `cookies` and `<all_urls>`: reads the cookies for the download's own address
   so downloads behind a login work in SwiftDL. They are passed only to the
   local app.
-- `webRequest`: watches responses for video and audio files so the video
-  button can list them. Non-blocking; nothing is modified.
+- `webRequest`: notices video and audio files so the video button can list
+  them.
+- `webRequestBlocking`: when a page or frame response is a file to save, it is
+  cancelled and sent to SwiftDL, so Firefox's save box doesn't open as well.
+  Responses are not modified.
 - `contextMenus`: adds "Download with SwiftDL" to links and media.
-- `storage`: the add-on's settings (on/off, per-site switch, size threshold)
-  and the per-tab list of media found.
+- `storage`: the add-on's settings (on/off, per-site switch, size threshold,
+  optional port and secret), the per-tab list of media found, a short log and
+  the last download's status.
+
+If the user enters a port and secret in the popup, the add-on can also reach
+the app at `http://127.0.0.1:<port>`. This is off by default.
 
 The content script (`content.js`) shows the video button in a closed shadow
-root and sends magnet-link clicks to the app. `innerHTML` is only used to build
-the add-on's own markup from escaped values.
+root and sends magnet-link clicks to the app.
+
+Validator warnings: `innerHTML` only builds the add-on's own markup, and text
+from pages is escaped or stripped of markup characters first.
+`downloads.onDeterminingFilename` is used only in Chromium browsers; the code
+checks that it exists first.
 
 To test: install SwiftDL for Windows, macOS or Linux from
 https://github.com/harshsinghsv/swiftdl/releases/latest and open it once (it
