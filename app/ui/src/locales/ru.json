@@ -588,5 +588,17 @@
   "You'll see the file's name and size before anything downloads.": "Имя и размер файла видны ещё до начала загрузки.",
   "Your own folders and file types": "Ваши собственные папки и типы файлов",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "Телефон откроет страницу SwiftDL через ваш Wi-Fi: вставьте там ссылку, и файл загрузится на этот ПК. Там же видны загрузки и их можно ставить на паузу.",
-  "Unsaved changes": "Несохранённые изменения"
+  "Unsaved changes": "Несохранённые изменения",
+  "A file with that name already exists": "Файл с таким именем уже существует",
+  "Couldn't rename the file: {error}": "Не удалось переименовать файл: {error}",
+  "Download not found": "Загрузка не найдена",
+  "Later": "Позже",
+  "Only finished downloads can be renamed": "Переименовать можно только завершённые загрузки",
+  "Remove missing files": "Убрать отсутствующие файлы",
+  "Rename": "Переименовать",
+  "Rename file": "Переименовать файл",
+  "That name can't be used": "Это имя нельзя использовать",
+  "The file is no longer at its saved location": "Файла больше нет там, где он был сохранён",
+  "Update available": "Доступно обновление",
+  "View full release notes": "Показать полное описание выпуска"
 }

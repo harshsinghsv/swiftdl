@@ -518,5 +518,17 @@
   "You'll see the file's name and size before anything downloads.": "Bạn sẽ thấy tên và kích thước tệp trước khi tải.",
   "Your own folders and file types": "Thư mục và loại tệp của riêng bạn",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "Điện thoại mở một trang của SwiftDL qua Wi-Fi: dán liên kết vào đó để tải về máy tính này, đồng thời xem và tạm dừng các lượt tải.",
-  "Unsaved changes": "Thay đổi chưa lưu"
+  "Unsaved changes": "Thay đổi chưa lưu",
+  "A file with that name already exists": "Đã có tệp mang tên này",
+  "Couldn't rename the file: {error}": "Không thể đổi tên tệp: {error}",
+  "Download not found": "Không tìm thấy mục tải xuống",
+  "Later": "Để sau",
+  "Only finished downloads can be renamed": "Chỉ có thể đổi tên các mục đã tải xong",
+  "Remove missing files": "Xóa tệp bị thiếu khỏi danh sách",
+  "Rename": "Đổi tên",
+  "Rename file": "Đổi tên tệp",
+  "That name can't be used": "Không thể dùng tên này",
+  "The file is no longer at its saved location": "Tệp không còn ở nơi đã lưu",
+  "Update available": "Có bản cập nhật",
+  "View full release notes": "Xem đầy đủ ghi chú phát hành"
 }

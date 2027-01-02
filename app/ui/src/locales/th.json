@@ -518,5 +518,17 @@
   "You'll see the file's name and size before anything downloads.": "คุณจะเห็นชื่อและขนาดไฟล์ก่อนเริ่มดาวน์โหลด",
   "Your own folders and file types": "โฟลเดอร์และชนิดไฟล์ที่คุณกำหนดเอง",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "โทรศัพท์จะเปิดหน้าของ SwiftDL ผ่าน Wi-Fi วางลิงก์ที่นั่นแล้วไฟล์จะดาวน์โหลดลงพีซีเครื่องนี้ ทั้งยังดูและหยุดการดาวน์โหลดชั่วคราวได้",
-  "Unsaved changes": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก"
+  "Unsaved changes": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+  "A file with that name already exists": "มีไฟล์ชื่อนี้อยู่แล้ว",
+  "Couldn't rename the file: {error}": "เปลี่ยนชื่อไฟล์ไม่ได้: {error}",
+  "Download not found": "ไม่พบการดาวน์โหลด",
+  "Later": "ไว้ทีหลัง",
+  "Only finished downloads can be renamed": "เปลี่ยนชื่อได้เฉพาะการดาวน์โหลดที่เสร็จแล้ว",
+  "Remove missing files": "นำไฟล์ที่หายไปออก",
+  "Rename": "เปลี่ยนชื่อ",
+  "Rename file": "เปลี่ยนชื่อไฟล์",
+  "That name can't be used": "ใช้ชื่อนี้ไม่ได้",
+  "The file is no longer at its saved location": "ไฟล์ไม่ได้อยู่ในตำแหน่งที่บันทึกไว้แล้ว",
+  "Update available": "มีอัปเดตใหม่",
+  "View full release notes": "ดูบันทึกประจำรุ่นทั้งหมด"
 }

@@ -6,13 +6,16 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-02
+
 ### Added
 - **Show window** opens a download's own window again after you close it: in the opened download, or in its right-click menu (#114).
-- **Remove missing files** in the Completed header removes finished downloads whose file is no longer at its saved location from the list. The files themselves are left alone, and the removal can be undone.
+- **Remove missing files** in the Completed header removes finished downloads whose file is no longer at its saved location from the list. The files themselves are left alone, and the removal can be undone. Thanks to @0xLac (#113).
 
 ### Changed
 - **Settings** is a page in the main window instead of a pop-up, in the same style as the download list. Its tabs are sorted by what they set, and Save and Cancel only show once something has changed.
 - The line under the SwiftDL name shows the version when nothing is downloading or waiting (#122).
+- Renaming, the update card and **Remove missing files** are translated into every language.
 
 ### Fixed
 - **Interface size** also applies to the small windows: New download, a download's own window and the update card, including ones already open (#117).

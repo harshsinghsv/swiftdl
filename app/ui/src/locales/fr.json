@@ -560,5 +560,17 @@
   "You'll see the file's name and size before anything downloads.": "Vous verrez le nom et la taille du fichier avant tout téléchargement.",
   "Your own folders and file types": "Vos propres dossiers et types de fichiers",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "Votre téléphone ouvre une page de SwiftDL via votre Wi-Fi : collez-y un lien et il se télécharge sur ce PC ; vous pouvez aussi suivre et mettre en pause les téléchargements.",
-  "Unsaved changes": "Modifications non enregistrées"
+  "Unsaved changes": "Modifications non enregistrées",
+  "A file with that name already exists": "Un fichier porte déjà ce nom",
+  "Couldn't rename the file: {error}": "Impossible de renommer le fichier : {error}",
+  "Download not found": "Téléchargement introuvable",
+  "Later": "Plus tard",
+  "Only finished downloads can be renamed": "Seuls les téléchargements terminés peuvent être renommés",
+  "Remove missing files": "Retirer les fichiers manquants",
+  "Rename": "Renommer",
+  "Rename file": "Renommer le fichier",
+  "That name can't be used": "Ce nom ne peut pas être utilisé",
+  "The file is no longer at its saved location": "Le fichier n'est plus à son emplacement d'enregistrement",
+  "Update available": "Mise à jour disponible",
+  "View full release notes": "Voir toutes les notes de version"
 }
