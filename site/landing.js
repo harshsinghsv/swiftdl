@@ -213,13 +213,18 @@
     const box = $("#race"), slow = $(".file.slow", box), fast = $(".file.fast", box);
     const MIB = 64, ONE = 32, RUNS = { 8: { t: 4, v: "15.9" }, 16: { t: 2.6, v: "25.1" } };
     let n = 8, t = 0, segs = [], started = false;
-    const cell = (a, b) => { const s = document.createElement("span"); s.innerHTML = "<i></i>"; size2(s, a, b); return s; };
-    const size2 = (s, a, b) => { s.style.left = `calc(${a * 100}% + ${a ? 2 : 0}px)`; s.style.width = `calc(${(b - a) * 100}% - ${(a ? 2 : 0) + (b < 1 ? 2 : 0)}px)`; };
+    const cell = (a, b) => {
+      const s = document.createElement("span");
+      s.innerHTML = "<i></i>";
+      s.style.left = `calc(${a * 100}% + ${a ? 2 : 0}px)`;
+      s.style.width = `calc(${(b - a) * 100}% - ${(a ? 2 : 0) + (b < 1 ? 2 : 0)}px)`;
+      return s;
+    };
     const one = cell(0, 1);
     slow.append(one);
 
-    // Hands out `share` of the file to the busy connections. One that runs
-    // out takes half of the biggest part left, like the engine.
+    // Hands out `share` of the file to the busy connections. What one that is
+    // done would have taken goes to the others.
     function feed(share) {
       for (let guard = 0; share > 1e-7 && guard < 200; guard++) {
         const busy = segs.filter((s) => s.b - s.pos > 1e-9);
@@ -228,14 +233,6 @@
         let gave = 0;
         for (const s of busy) { const d = Math.min(s.b - s.pos, share * s.rate / sum); s.pos += d; gave += d; }
         share -= gave;
-        if (busy.length < n) {
-          const big = busy.reduce((x, s) => s.b - s.pos > x.b - x.pos ? s : x);
-          if (big.b - big.pos > .03) {
-            const mid = big.pos + (big.b - big.pos) / 2;
-            const s = { a: mid, b: big.b, pos: mid, rate: .8 + Math.random() * .4 };
-            big.b = mid; s.el = cell(s.a, s.b); fast.append(s.el); segs.push(s); size2(big.el, big.a, big.b);
-          }
-        }
       }
     }
     // The file as a field of blocks along the bottom of the panel: each block is

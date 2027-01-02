@@ -1,37 +1,40 @@
-"""Draws the landing page's mountain range, in two matching forms:
+"""Draws the landing page's mountain range, in matching forms:
 
 - range-dawn/day/night.webp: the painted range, used as the wallpaper
-- range-lines.svg and range-peaks.webp: the same range as a drawing. The cloud
-  is 32 lines, one per connection, with light running along them towards the
-  middle, and the peaks are outlined and hatched
+- range-lines.webp: the same range as a line drawing
 
 Both come from one height map and share one frame, so the page can lay the
 painting exactly over the drawing.
 
-    python tools/render_range.py site/assets
+    python tools/render_range.py site/assets        (a minute or two)
+    python tools/render_range.py some/folder 1200   (a quick, small look)
 """
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 OUT = sys.argv[1]
-W, H = 2400, 1800
-ROWS, LINES = 1100, 32
-HORIZON, CAMERA, FOCAL = 750, 1.10, 1200
+W = int(sys.argv[2]) if len(sys.argv) > 2 else 3840
+S = W / 2400  # everything below is measured on a 2400 x 1800 picture
+H, ROWS = round(1800 * S), round(5400 * S)
+HORIZON, CAMERA, FOCAL = 730 * S, 1.42, 1200 * S
+NEAR, FAR = .72, 13
 
 
 def noise(x, y, seed):
     """Gradient noise, about -1 to 1."""
     rng = np.random.default_rng(seed)
     perm = rng.permutation(512)
-    angle = rng.random(512) * 2 * np.pi
-    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
-    u, v = x - xi, y - yi
+    angle = rng.random(512).astype(np.float32) * 2 * np.pi
+    cos, sin = np.cos(angle), np.sin(angle)
+    xi, yi = np.floor(x).astype(np.int32), np.floor(y).astype(np.int32)
+    u, v = (x - xi).astype(np.float32), (y - yi).astype(np.float32)
 
     def corner(i, j):
-        a = angle[perm[(perm[(xi + i) % 512] + yi + j) % 512]]
-        return np.cos(a) * (u - i) + np.sin(a) * (v - j)
+        a = perm[(perm[(xi + i) % 512] + yi + j) % 512]
+        return cos[a] * (u - i) + sin[a] * (v - j)
 
     su, sv = u ** 3 * (u * (u * 6 - 15) + 10), v ** 3 * (v * (v * 6 - 15) + 10)
     top = corner(0, 0) * (1 - su) + corner(1, 0) * su
@@ -39,12 +42,21 @@ def noise(x, y, seed):
     return (top * (1 - sv) + low * sv) * 1.5
 
 
+def smooth(a, b, t):
+    t = np.clip((t - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def height(x, z):
-    """Sharp ridges where the land is high, soft hills where it is low."""
+    """Sharp ridges where the land is high, softer ones where it is low."""
     wx, wz = x + .22 * noise(x * .9, z * .9, 5), z + .22 * noise(x * .9 + 9, z * .9, 6)
     total, weight, amp, freq = 0, 1, .5, .62
-    for k in range(8):
+    for k in range(10):
         r = (1 - np.abs(noise(wx * freq + k * 7.3, wz * freq + k * 3.1, 20 + k))) ** 2
+        # Detail too small to see from here would only flicker into spikes, so
+        # it settles at its average instead.
+        seen = smooth(2.5, 8, 1 / (freq * z * .0015 / S))
+        r = .6 + (r - .6) * seen
         total = total + r * amp * weight
         weight = np.clip(r * 1.7, 0, 1)
         amp, freq = amp * .47, freq * 2.07
@@ -52,159 +64,115 @@ def height(x, z):
     def peak(px, pz, rx, rz, tall):
         return tall * np.exp(-((x - px) / rx) ** 2 - ((z - pz) / rz) ** 2)
 
-    # Two massifs, left and right of the laptop, and a range far behind it.
-    lift = (.16 + peak(-2.35, 5.0, .95, 1.3, 2.15) + peak(2.75, 5.7, 1.1, 1.4, 1.95)
-            + peak(-.5, 9.2, 2.6, 1.5, 1.0) + peak(-5.6, 7.4, 1.5, 1.8, 1.5) + peak(6.6, 8.2, 1.8, 1.8, 1.6)
-            + peak(-.95, 3.3, .5, .6, .55) + peak(1.9, 3.1, .45, .5, .5))
+    # Two massifs, left and right of the laptop, ranges behind them, and
+    # foothills that fall away towards the viewer.
+    lift = (.52 + peak(-2.35, 5.0, 1.05, 1.3, 1.85) + peak(2.75, 5.7, 1.15, 1.4, 1.75)
+            + peak(-.5, 9.2, 2.8, 1.5, 1.15) + peak(-5.6, 7.4, 1.6, 1.8, 1.45) + peak(6.6, 8.2, 1.9, 1.8, 1.5)
+            + peak(-1.3, 2.9, .8, .55, .32) + peak(1.35, 2.5, .7, .5, .28))
     return total * lift
 
 
-depth = np.geomspace(.62, 12, ROWS)[:, None]
-screen = ((np.arange(W) + .5) / W - .5)[None, :]
-worldx = screen * W / FOCAL * depth
-land = height(worldx, np.broadcast_to(depth, worldx.shape))
-
-# A sea of cloud fills the valleys, and the peaks stand out of it.
-swell = noise(worldx * .55 + 3, depth * 1.1, 91) + .45 * noise(worldx * 1.5, depth * 2.9, 92) + .2 * noise(worldx * 3.6, depth * 6.5, 93)
-cloud = .47 + .075 * swell
-over = land - cloud
-land = np.maximum(land, cloud)
-rowy = HORIZON + (CAMERA - land) * FOCAL / depth
-nearest = np.minimum.accumulate(rowy, axis=0)
+def column(span):
+    """What each pixel of some columns shows: how far away it is (40 is sky),
+    where that is, how high, and the slopes there, for the light."""
+    a, b = max(span[0] - 1, 0), min(span[1] + 1, W)
+    depth = np.geomspace(NEAR, FAR, ROWS).astype(np.float32)[:, None]
+    worldx = (((np.arange(a, b) + .5) / W - .5) * W / FOCAL).astype(np.float32)[None, :] * depth
+    land = height(worldx, np.broadcast_to(depth, worldx.shape))
+    dx = np.gradient(land, axis=1) / np.gradient(worldx, axis=1)
+    dz = np.gradient(land, axis=0) / np.gradient(depth, axis=0)
+    nearest = np.minimum.accumulate(HORIZON + (CAMERA - land) * FOCAL / depth, axis=0)
+    out = np.empty((5, H, b - a), np.float32)
+    for x in range(b - a):
+        row = np.searchsorted(-nearest[:, x], -np.arange(H, dtype=np.float32))
+        sky, row = row == ROWS, np.minimum(row, ROWS - 1)
+        out[:, :, x] = np.where(sky, 40, depth[row, 0]), worldx[row, x], land[row, x], dx[row, x], dz[row, x]
+    return out[:, :, span[0] - a:span[1] - a]
 
 
 def rgb(h):
-    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
 
 
 def ramp(t, stops):
     k = [s[0] for s in stops]
     c = np.array([rgb(s[1]) for s in stops])
-    return np.stack([np.interp(t, k, c[:, i]) for i in range(3)], -1)
+    return np.stack([np.interp(t, k, c[:, i]) for i in range(3)], -1).astype(np.float32)
 
 
-def smooth(a, b, t):
-    t = np.clip((t - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
+def mix(a, b, t):
+    return a + (b - a) * t
 
 
-# Slopes, for the light. Averaged a little so far rows don't shimmer.
-dx = np.gradient(land, axis=1) / np.gradient(worldx, axis=1)
-dz = np.gradient(land, axis=0) / np.gradient(depth, axis=0)
-long = np.sqrt(dx ** 2 + dz ** 2 + 1)
-which = np.full((H, W), -1, np.int32)
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-for y in range(H):
-    hit = nearest <= y
-    which[y] = np.where(hit.any(0), hit.argmax(0), -1)
-solid = which >= 0
-pick = np.where(solid, which, 0), np.broadcast_to(np.arange(W), (H, W))
+def facing(sun):
+    l = np.array(sun, np.float32)
+    l /= np.linalg.norm(l)
+    return (-dx * l[0] + l[1] - dz * l[2]) / long
 
 
-def paint(name, sky, sun, lit, shade, snow, haze, fog, sun_from, glow, glowx, stars=0):
-    """snow and fog are (in shadow, in the sun)."""
-    img = ramp(yy / 1500, sky)
-    d = np.hypot((xx - glowx * W) / W, (yy - HORIZON * .96) / 1000)
-    img += (rgb(glow) - img) * (np.exp(-(d / .42) ** 2) * sun)[..., None]
+def blur(a, r):
+    return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(r * S))).astype(np.float32)
+
+
+def paint(name, sky, glow, rock, snow, haze, sun, low, stars=0, snowline=(.5, 1.0), steep=(.36, .62), sizes={"": 2560}):
+    """rock and snow are (in shadow, in the sun). low and snowline: between
+    which heights the sunlight and the snow begin. At dawn the sun only
+    reaches the tops."""
+    img = ramp(yy / (1500 * S), sky)
+    tint, strength, gx = glow
+    d = np.hypot((xx - gx * W) / W, (yy - HORIZON * .96) / (1000 * S))
+    img = mix(img, rgb(tint), (np.exp(-(d / .42) ** 2) * strength)[..., None])
     if stars:
         r = np.random.default_rng(3)
         s = np.zeros((H, W))
-        s[(r.random(stars) ** 1.4 * 750).astype(int), r.integers(0, W, stars)] = r.random(stars) ** 3 * 230 + 25
-        img += np.asarray(Image.fromarray(np.clip(s, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.9))).astype(float)[..., None] * 2.1
-    l = np.array(sun_from, float)
-    l /= np.linalg.norm(l)
-    face = (-dx * l[0] + l[1] - dz * l[2]) / long
-    light = smooth(.05, .85, face)[..., None]
-    steep = 1 / long
-    white = smooth(.62, 1.15, land + .12 * noise(worldx * 5, depth * 5, 77)) * smooth(.34, .6, steep)
-    white = white[..., None]
-    col = rgb(shade) + (rgb(lit) - rgb(shade)) * light
-    col = col + (rgb(snow[0]) + (rgb(snow[1]) - rgb(snow[0])) * light - col) * white
-    far = (1 - np.exp(-(np.maximum(depth - 1.5, 0) / 7.2) ** 1.25))[..., None]
-    col = col + (rgb(haze) - col) * far
-    puff = smooth(.25, .72, .5 + .3 * swell + .55 * (face - l[1] / 1.02))[..., None]
-    sea = rgb(fog[0]) + (rgb(fog[1]) - rgb(fog[0])) * puff
-    sea = sea + (rgb(haze) - sea) * far * .75
-    col = col + (sea - col) * smooth(.15 + .05 * swell, 0, over)[..., None]
-    img = np.where(solid[..., None], col[pick], img)
-    img += np.random.default_rng(1).normal(0, 1.2, (H, W, 1))
-    im = Image.fromarray(np.clip(img, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.7))
-    im.save(f"{OUT}/range-{name}.webp", quality=82, method=6)
+        for _ in range(stars):
+            y, x = int(r.random() ** 1.4 * 720 * S), r.integers(2, W - 2)
+            s[y:y + 2, x:x + 2] = r.random() ** 3 * 210 + 30
+        img += blur(s, .5)[..., None]
+    light = (smooth(.1, .8, facing(sun)) * smooth(low[0], low[1], land))[..., None]
+    white = (smooth(*snowline, land + .14 * noise(worldx * 5, depth * 5, 77)) * smooth(*steep, 1 / long))[..., None]
+    col = mix(rgb(rock[0]), rgb(rock[1]), light)
+    col = mix(col, mix(rgb(snow[0]), rgb(snow[1]), light), white)
+    # A little sky light on slopes that face up, so the shade keeps its shape.
+    col = col * (.72 + .5 * smooth(.3, 1, 1 / long))[..., None]
+    col = mix(col, rgb(haze), .92 * (1 - np.exp(-(np.maximum(depth - 1.6, 0) / 7.5) ** 1.3))[..., None])
+    img = np.where(solid[..., None], col, img)
+    img += np.random.default_rng(1).normal(0, 1, (H, W, 1))
+    full = Image.fromarray(np.clip(img, 0, 255).astype("uint8"))
+    for end, wide in sizes.items():
+        full.resize((min(W, wide), min(W, wide) * 3 // 4), Image.LANCZOS).save(f"{OUT}/range-{name}{end}.webp", quality=80, method=6)
 
 
 def draw(name):
-    """The visible part of 32 evenly spaced rows. A row behind a nearer one
-    is hidden, as in the painting, and so is one inside a peak."""
-    step = 6
-    rows = np.unique(np.searchsorted(depth[:, 0], np.geomspace(.8, 9, LINES)))
-    assert len(rows) == LINES
-    thin, light = [], []
-    for n, r in enumerate(rows):
-        hidden = (rowy[r] > nearest[r - 1] - .4) | (over[r] > 0)
-        y = rowy[r]
-        runs, run = [], []
-        for x in range(0, W, step):
-            if hidden[x] or y[x] > H:
-                if len(run) > 3:
-                    runs.append(run)
-                run = []
-            else:
-                run.append((x, y[x]))
-        if len(run) > 3:
-            runs.append(run)
-        fade = .95 - .55 * n / LINES
-        for run in runs:
-            pts = f"M{run[0][0]} {run[0][1]:.0f}l" + " ".join(
-                f"{b[0] - a[0]} {round(b[1]) - round(a[1])}" for a, b in zip(run, run[1:]))
-            thin.append(f'<path opacity="{fade:.2f}" d="{pts}"/>')
-        big = max(runs, key=len, default=[])
-        if len(big) > 60:
-            mid = (big[0][0] + big[-1][0]) / 2
-            # Always towards the laptop in the middle.
-            path = big if mid < W / 2 else big[::-1]
-            pts = f"M{path[0][0]} {path[0][1]:.0f}l" + " ".join(
-                f"{b[0] - a[0]} {round(b[1]) - round(a[1])}" for a, b in zip(path, path[1:]))
-            light.append(f'<path pathLength="100" style="animation-delay:-{(n * 2.37) % 7:.1f}s;animation-duration:{5 + n * 1.3 % 4:.1f}s" d="{pts}"/>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" fill="none" stroke-linejoin="round" stroke-linecap="round">
-<style>.l path{{stroke-dasharray:5 105;stroke-dashoffset:5;animation:run 7s linear infinite}}@keyframes run{{to{{stroke-dashoffset:-105}}}}@media(prefers-reduced-motion:reduce){{.l{{display:none}}}}</style>
-<g stroke="#3f7fd0" stroke-width="1.7">{"".join(thin)}</g>
-<g class="l" stroke="#7cc0ff" stroke-width="2.6">{"".join(light)}</g>
-</svg>'''
-    open(f"{OUT}/{name}.svg", "w", newline="\n").write(svg)
-
-
-def peaks(name):
-    """Outlines where a peak stands in front of something further away, a
-    thinner line where light meets shadow, and upright hatching in the shade."""
-    d = np.where(solid, depth[:, 0][which], 40)
-    rock = solid & (np.where(solid, over[pick], -1) > .012)
-    jump = np.zeros((H, W))
+    """Thin lines where the land is cut at even steps of distance, so they
+    follow its shape, and brighter ones where a slope stands in front of
+    something further away."""
+    jump = np.zeros((H, W), np.float32)
     for axis in (0, 1):
-        gap = np.abs(np.diff(np.log(d), axis=axis)) > .055
-        near = np.take(rock, range(1, rock.shape[axis]), axis) | np.take(rock, range(rock.shape[axis] - 1), axis)
-        pad = [(0, 1), (0, 0)] if axis == 0 else [(0, 0), (0, 1)]
-        jump = np.maximum(jump, np.pad(gap & near, pad))
-    l = np.array((-.75, .42, -.35)) / np.linalg.norm((-.75, .42, -.35))
-    face = ((-dx * l[0] + l[1] - dz * l[2]) / long)[pick]
-    soft = np.asarray(Image.fromarray(np.clip(face * 127 + 128, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(3)))
-    shade = rock & (soft < 156)
-    edge = (shade ^ np.roll(shade, 1, 0)) | (shade ^ np.roll(shade, 1, 1))
-    hatch = shade & (np.arange(W) % 9 < 2)[None, :]
-    ink = np.maximum.reduce([jump * 1.0, (edge & rock) * .5, hatch * .3])
-    ink = np.asarray(Image.fromarray((ink * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(.75))).astype(float)
-    fade = np.clip(1.25 - d / 16, .45, 1)
-    a = np.clip(ink * 1.55 * fade, 0, 255).astype("uint8")
-    flat = np.zeros((H, W, 4), "uint8")
-    flat[..., :3] = rgb("#4a8fe6")
-    flat[..., 3] = a
-    Image.fromarray(flat).save(f"{OUT}/{name}.webp", quality=70, alpha_quality=70, method=6)
+        gap = np.abs(np.diff(np.log(depth), axis=axis))
+        jump = np.maximum(jump, np.pad(smooth(.03, .08, gap), [(0, 1), (0, 0)] if axis == 0 else [(0, 0), (0, 1)]))
+    step = np.floor(np.log(depth) / .016)
+    cut = solid & ((step != np.roll(step, -1, 0)) | (step != np.roll(step, -1, 1)))
+    ink = blur(np.maximum(jump, cut * .5) * 255, .4)
+    fade = np.clip(1.3 - depth / 20, .6, 1)
+    out = np.zeros((H, W, 4), "uint8")
+    out[..., :3] = rgb("#5a9cf0")
+    out[..., 3] = np.clip(ink * 1.5 * fade, 0, 255)
+    wide = min(W, 2880)
+    Image.fromarray(out).resize((wide, wide * 3 // 4), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=20, alpha_quality=40, method=6)
 
 
-draw("range-lines")
-peaks("range-peaks")
-paint("dawn", [(0, "#16346b"), (.2, "#3f6cab"), (.36, "#9a9fc2"), (.49, "#ffc8a0"), (1, "#ffd9b8")], .6,
-      "#dd7d55", "#22375f", ("#5f7fb8", "#ffcaa2"), "#dda99f", ("#4f6798", "#f6b797"), (-.75, .42, -.35), "#ffb583", .36)
-paint("day", [(0, "#1759ac"), (.25, "#4f97dd"), (.5, "#cfe6f8"), (1, "#e4f1fb")], .35,
-      "#8b8f96", "#2b4260", ("#8fb2dc", "#ffffff"), "#b5d2ec", ("#8db4dd", "#fbfdff"), (-.6, .7, -.3), "#fff3dc", .62)
-paint("night", [(0, "#05080f"), (.25, "#0a152b"), (.5, "#264672"), (1, "#2b4a75")], .3,
-      "#243d66", "#070d1a", ("#1a2e52", "#86a6d6"), "#25426d", ("#12233f", "#3f659a"), (.6, .6, -.3), "#4b77ad", .6, 620)
+if __name__ == "__main__":
+    cuts = np.linspace(0, W, 25).astype(int)
+    with ProcessPoolExecutor(6) as pool:
+        depth, worldx, land, dx, dz = np.concatenate(list(pool.map(column, zip(cuts, cuts[1:]))), axis=2)
+    solid = depth < 39
+    long = np.sqrt(dx ** 2 + dz ** 2 + 1)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    draw("range-lines")
+    paint("dawn", [(0, "#16346b"), (.2, "#3f6cab"), (.36, "#9a9fc2"), (.49, "#ffc8a0"), (1, "#ffd9b8")], ("#ffb583", .6, .36),
+          ("#1b2747", "#d9774e"), ("#5470a8", "#ffd2ae"), "#b692a4", (-.75, .42, -.35), (.42, .8), sizes={"": 3840, "-s": 1920})
+    paint("day", [(0, "#1759ac"), (.25, "#4f97dd"), (.5, "#cfe6f8"), (1, "#e4f1fb")], ("#fff3dc", .35, .62),
+          ("#4d6f9c", "#a3b0c0"), ("#9dbbe2", "#fdfeff"), "#bdd6ee", (-.6, .8, -.2), (-.2, .1), snowline=(-.1, .3), steep=(.2, .42))
+    paint("night", [(0, "#05080f"), (.25, "#0a152b"), (.5, "#264672"), (1, "#2b4a75")], ("#4b77ad", .3, .6),
+          ("#070d1a", "#22395f"), ("#1a2e52", "#86a6d6"), "#22406b", (.6, .6, -.3), (-.1, .5), 420)
