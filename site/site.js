@@ -124,7 +124,6 @@ async function hydrateLatest() {
   if (isMobile()) {
     // The buttons keep linking to download.html.
     document.querySelectorAll("[data-os]").forEach((el) => el.parentElement.replaceChildren("See downloads"));
-    document.querySelectorAll("[data-os-logo]").forEach((el) => el.remove());
     return latest;
   }
   const main = filesFor(latest, os).find((f) => f.primary);
@@ -134,7 +133,6 @@ async function hydrateLatest() {
     const meta = el.parentElement.querySelector("[data-download-meta]");
     if (meta && main) meta.textContent = `v${version(latest)} · ${main.ext} · ${fmtSize(main.asset.size)}`;
   });
-  document.querySelectorAll("[data-os-logo]").forEach((el) => el.classList.add(`os-${os}`));
   return latest;
 }
 
@@ -175,6 +173,9 @@ async function showStars() {
 }
 
 function initChrome() {
+  // Set here, not with the download links, so that no page can miss it and it
+  // doesn't wait for GitHub to answer.
+  document.querySelectorAll("[data-os-logo]").forEach((el) => isMobile() ? el.remove() : el.classList.add(`os-${detectOS()}`));
   const header = document.querySelector(".site-header");
   if (header) {
     const onScroll = () => header.classList.toggle("scrolled", scrollY > 8);

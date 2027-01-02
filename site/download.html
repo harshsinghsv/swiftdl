@@ -147,7 +147,7 @@ cargo tauri build</code></pre>
 
     getReleases().then((releases) => {
       const latest = releases[0];
-      document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = `v${version(latest)}`; });
+      hydrateLatest();
       document.getElementById("released").textContent = `released ${fmtDate(latest.published_at)}`;
       const zip = latest.assets.find((a) => /extension\.zip$/i.test(a.name));
       if (zip) document.getElementById("ext-zip").href = zip.browser_download_url;

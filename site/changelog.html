@@ -100,6 +100,7 @@
 
     addEventListener("DOMContentLoaded", async () => {
       const releases = await getReleases();
+      hydrateLatest();
       document.getElementById("toc").innerHTML = releases.map((r) => `<a href="#${esc(r.tag_name)}">${esc(r.tag_name)}</a>`).join("");
       document.getElementById("releases").innerHTML = releases.map((r, i) => `
         <article id="${esc(r.tag_name)}">
