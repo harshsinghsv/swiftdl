@@ -560,5 +560,17 @@
   "You'll see the file's name and size before anything downloads.": "Hiçbir şey indirilmeden önce dosyanın adını ve boyutunu görürsünüz.",
   "Your own folders and file types": "Kendi klasörleriniz ve dosya türleriniz",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "Telefonunuz Wi-Fi üzerinden SwiftDL'nin bir sayfasını açar: oraya yapıştırdığınız bağlantı bu bilgisayara iner, indirmeleri izleyip duraklatabilirsiniz.",
-  "Unsaved changes": "Kaydedilmemiş değişiklikler"
+  "Unsaved changes": "Kaydedilmemiş değişiklikler",
+  "A file with that name already exists": "Bu adda bir dosya zaten var",
+  "Couldn't rename the file: {error}": "Dosya yeniden adlandırılamadı: {error}",
+  "Download not found": "İndirme bulunamadı",
+  "Later": "Daha sonra",
+  "Only finished downloads can be renamed": "Yalnızca tamamlanan indirmeler yeniden adlandırılabilir",
+  "Remove missing files": "Eksik dosyaları kaldır",
+  "Rename": "Yeniden adlandır",
+  "Rename file": "Dosyayı yeniden adlandır",
+  "That name can't be used": "Bu ad kullanılamaz",
+  "The file is no longer at its saved location": "Dosya artık kaydedildiği yerde değil",
+  "Update available": "Güncelleme var",
+  "View full release notes": "Sürüm notlarının tamamını gör"
 }

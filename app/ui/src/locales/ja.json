@@ -518,5 +518,17 @@
   "You'll see the file's name and size before anything downloads.": "ダウンロードを始める前に、ファイル名とサイズを確認できます。",
   "Your own folders and file types": "自分で決めるフォルダーとファイルの種類",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "スマホが Wi-Fi 経由で SwiftDL のページを開きます。そこにリンクを貼り付けるとこのパソコンにダウンロードされ、進み具合の確認や一時停止もできます。",
-  "Unsaved changes": "未保存の変更"
+  "Unsaved changes": "未保存の変更",
+  "A file with that name already exists": "同じ名前のファイルがすでにあります",
+  "Couldn't rename the file: {error}": "ファイル名を変更できませんでした: {error}",
+  "Download not found": "ダウンロードが見つかりません",
+  "Later": "後で",
+  "Only finished downloads can be renamed": "名前を変更できるのは完了したダウンロードだけです",
+  "Remove missing files": "見つからないファイルを削除",
+  "Rename": "名前を変更",
+  "Rename file": "ファイル名を変更",
+  "That name can't be used": "その名前は使えません",
+  "The file is no longer at its saved location": "ファイルは保存した場所にもうありません",
+  "Update available": "更新があります",
+  "View full release notes": "リリースノートをすべて見る"
 }

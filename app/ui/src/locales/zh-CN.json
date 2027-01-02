@@ -519,5 +519,16 @@
   "Your own folders and file types": "你自定义的文件夹和文件类型",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "手机通过 Wi-Fi 打开 SwiftDL 的页面：在那里粘贴链接，就会在此电脑上下载，还可以查看和暂停下载。",
   "Unsaved changes": "未保存的更改",
-  "Remove missing files": "移除丢失的文件"
+  "Remove missing files": "移除丢失的文件",
+  "A file with that name already exists": "已有同名文件",
+  "Couldn't rename the file: {error}": "无法重命名文件：{error}",
+  "Download not found": "未找到该下载",
+  "Later": "稍后",
+  "Only finished downloads can be renamed": "只能重命名已完成的下载",
+  "Rename": "重命名",
+  "Rename file": "重命名文件",
+  "That name can't be used": "不能使用此名称",
+  "The file is no longer at its saved location": "文件已不在保存位置",
+  "Update available": "有可用更新",
+  "View full release notes": "查看完整发行说明"
 }

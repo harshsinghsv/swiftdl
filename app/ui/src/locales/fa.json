@@ -561,5 +561,17 @@
   "You'll see the file's name and size before anything downloads.": "پیش از هر دانلود، نام و اندازهٔ فایل را می‌بینید.",
   "Your own folders and file types": "پوشه‌ها و نوع فایل‌های دلخواه شما",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "گوشی از راه Wi-Fi صفحه‌ای از SwiftDL را باز می‌کند: پیوند را آنجا بچسبانید تا در این رایانه دانلود شود؛ همچنین می‌توانید دانلودها را ببینید و متوقف کنید.",
-  "Unsaved changes": "تغییرات ذخیره‌نشده"
+  "Unsaved changes": "تغییرات ذخیره‌نشده",
+  "A file with that name already exists": "فایلی با این نام از قبل وجود دارد",
+  "Couldn't rename the file: {error}": "تغییر نام فایل ممکن نشد: {error}",
+  "Download not found": "دانلود پیدا نشد",
+  "Later": "بعداً",
+  "Only finished downloads can be renamed": "فقط نام دانلودهای کامل‌شده را می‌توان تغییر داد",
+  "Remove missing files": "حذف فایل‌های گم‌شده",
+  "Rename": "تغییر نام",
+  "Rename file": "تغییر نام فایل",
+  "That name can't be used": "از این نام نمی‌توان استفاده کرد",
+  "The file is no longer at its saved location": "فایل دیگر در محل ذخیره‌اش نیست",
+  "Update available": "به‌روزرسانی موجود است",
+  "View full release notes": "دیدن یادداشت‌های کامل انتشار"
 }

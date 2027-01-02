@@ -617,5 +617,17 @@
   "You'll see the file's name and size before anything downloads.": "سترى اسم الملف وحجمه قبل تنزيل أي شيء.",
   "Your own folders and file types": "مجلداتك وأنواع ملفاتك الخاصة",
   "Your phone opens a page from SwiftDL over your Wi-Fi: paste a link there and it downloads on this PC, and you can follow and pause downloads.": "يفتح هاتفك صفحة من SwiftDL عبر Wi-Fi: الصق رابطًا فيها فيُنزَّل على هذا الحاسوب، ويمكنك أيضًا متابعة التنزيلات وإيقافها مؤقتًا.",
-  "Unsaved changes": "تغييرات غير محفوظة"
+  "Unsaved changes": "تغييرات غير محفوظة",
+  "A file with that name already exists": "يوجد ملف بهذا الاسم بالفعل",
+  "Couldn't rename the file: {error}": "تعذّرت إعادة تسمية الملف: {error}",
+  "Download not found": "لم يُعثر على التنزيل",
+  "Later": "لاحقًا",
+  "Only finished downloads can be renamed": "لا يمكن إعادة تسمية إلا التنزيلات المكتملة",
+  "Remove missing files": "إزالة الملفات المفقودة",
+  "Rename": "إعادة التسمية",
+  "Rename file": "إعادة تسمية الملف",
+  "That name can't be used": "لا يمكن استخدام هذا الاسم",
+  "The file is no longer at its saved location": "لم يعد الملف في مكان حفظه",
+  "Update available": "يتوفر تحديث",
+  "View full release notes": "عرض ملاحظات الإصدار كاملة"
 }
