@@ -1,4 +1,4 @@
-// The landing page's live pieces: the download cards, the click-through
+// The landing page's live pieces: the app's window, the download cards, the click-through
 // demos, the real-time race and the light/dark slider. Needs site.js (icons).
 {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -104,47 +104,50 @@
     });
   }
 
-  // New in 0.9: the app's list, with a ring around each icon. A finished one
-  // gets its check, and the three start over once all are done.
+  // The window behind it: the app's list, drawn like the app draws it.
   {
-    const el = $("#ring-list");
+    const el = $("#app-demo"), ring = '<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.75"/><circle cx="18" cy="18" r="16.75" pathLength="100"/></svg>';
+    const KIND = { video: "#8b5cf6", music: "#ec4899", app: "#3b82f6", archive: "#f59e0b", doc: "#10b981" };
     const rows = [
-      { name: "Big Buck Bunny 60fps 4K.mp4", mb: 412, speed: 38.6, start: .37, icon: "video", color: "#8b5cf6" },
-      { name: "LibreOffice_26.2.4_Win_x86-64.msi", mb: 376, speed: 14.2, start: .62, icon: "app", color: "#3b82f6" },
-      { name: "archlinux-2026.12.01-x86_64.iso", mb: 1460, speed: 48.4, start: .18, icon: "archive", color: "#f59e0b" },
+      { name: "ubuntu-26.04.1-desktop-amd64.iso", mb: 5900, speed: 28.8, share: .34, kind: "archive" },
+      { name: "Big_Buck_Bunny_4K_60fps.mp4", mb: 812, speed: 11.9, share: .48, kind: "video" },
+      { name: "blender-5.2-windows-x64.msi", mb: 412, speed: 13.1, share: .6, kind: "app" },
     ];
-    const ring = '<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.75"/><circle cx="18" cy="18" r="16.75" pathLength="100"/></svg>';
-    let wob = 0, rest = 0;
-    const draw = (r) => {
-      $("small", r.el).textContent = `${Math.floor(r.share * 100)}% · ${size(r.share * r.mb)} of ${size(r.mb)}`;
-      $(".speed", r.el).textContent = `${(r.speed + Math.sin(wob + r.mb) * .6).toFixed(1)} MB/s`;
-      $(".ring", r.el).style.setProperty("--p", (r.share * 100).toFixed(2));
-    };
-    const count = () => { const n = rows.filter((r) => r.share < 1).length; $("h4", el).innerHTML = n ? `Downloading<span>${n}</span>` : `Completed<span>${rows.length}</span>`; };
-    const begin = (fresh) => {
-      el.innerHTML = `<h4></h4>${rows.map((r) => `<div class="who"><span class="tile" style="--c:${r.color}">${icon(r.icon)}${ring}</span><div><b>${r.name}</b><small></small></div><span class="speed"></span></div>`).join("")}`;
-      rows.forEach((r, i) => { r.el = el.querySelectorAll(".who")[i]; r.share = fresh ? 0 : r.start; draw(r); });
-      count();
-    };
-    const finish = (r) => {
-      const tile = $(".tile", r.el);
-      $(".ring", tile).remove();
-      tile.classList.add("done");
-      tile.insertAdjacentHTML("beforeend", `<em>${icon("check")}</em>`);
-      $("small", r.el).textContent = size(r.mb);
-      $(".speed", r.el).textContent = "Just now";
-      count();
-    };
-    begin();
-    whileSeen(el, (dt) => {
-      if (rest > 0) { rest -= dt; if (rest <= 0) begin(true); return; }
-      wob += .02;
+    const tile = (kind, in_ = ring, cls = "") => `<span class="tile ${cls}" style="--c:${KIND[kind]}">${icon(kind)}${in_}</span>`;
+    const row = (r, i) => `<div class="item${i ? "" : " open"}"><div class="who">${tile(r.kind)}<div><b>${r.name}</b><small></small></div><span><b></b><small></small></span>${icon("pause")}</div>${i ? "" : `<dl><dt>Saved to</dt><dd>C:\\Users\\you\\Downloads\\Compressed</dd><dt>Address</dt><dd>https://releases.ubuntu.com/26.04/${r.name}</dd><dt>Connections</dt><dd>8<em>Fastest</em><span>31.2 MB/s</span></dd></dl><svg class="graph" viewBox="0 0 130 30" preserveAspectRatio="none"><path fill="#2a93ff" fill-opacity=".14"/><path stroke="#2a93ff" stroke-width="1.6"/></svg><div class="acts"><span>Pause</span><span>Show in folder</span><span>More</span><span>Remove</span></div>`}</div>`;
+    const tab = (name, n, kind) => `<span ${kind ? `class="kind" style="--c:${KIND[kind]}"` : ""}>${kind ? icon(kind) : ""}${name}<i>${n}</i></span>`;
+    const done = (name, mb, when, kind) => `<div class="item"><div class="who">${tile(kind, "", "done")}<div><b>${name}</b></div><span><small>${mb} MB &nbsp; ${when}</small></span>${icon("folder")}</div></div>`;
+    el.innerHTML = `<div class="win-top"><img src="assets/logo.svg" width="34" height="34" alt=""><div><strong>SwiftDL</strong><small id="app-total"></small></div><span class="find">${icon("search")}Search<kbd>Ctrl K</kbd></span><span>${icon("pause")}Pause all</span><span class="add">${icon("plus")}New download</span><span class="ctl">${icon("min")}${icon("max")}${icon("x")}</span></div>
+      <div class="tabs">${tab("All", 7)}${tab("In progress", 4)}${tab("Completed", 3)}${tab("Video", 1, "video")}${tab("Music", 1, "music")}${tab("Programs", 2, "app")}${tab("Compressed", 2, "archive")}${tab("Documents", 1, "doc")}</div>
+      <h4>Downloading<i>3</i></h4>${rows.map(row).join("")}
+      <h4>Paused<i>1</i></h4><div class="item"><div class="who">${tile("music", ring, "hold")}<div><b>lofi-sessions-vol3.flac</b><small class="off">Paused at 105 MB of 286 MB</small></div><span><b>286 MB</b></span>${icon("play")}</div></div>
+      <h4>Completed<i>3</i></h4>${done("Annual-Report-2026.pdf", "14.2", "39m ago", "doc")}${done("wallpaper-pack-aurora.zip", "88.0", "Yesterday", "archive")}${done("VSCodeUserSetup-x64.exe", "98.0", "Yesterday", "app")}`;
+    $(".hold .ring", el).style.setProperty("--p", 37);
+    rows.forEach((r, i) => { r.el = el.querySelectorAll(".item")[i]; });
+    const [area, line] = el.querySelectorAll(".graph path"), past = Array.from({ length: 44 }, (_, i) => 20 + Math.sin(i * .7) * 1.6 + Math.sin(i * 1.9) * 1.2);
+    let wob = 0, due = 0;
+    const draw = () => {
+      let sum = 0;
       for (const r of rows) {
-        if (r.share >= 1) continue;
-        r.share = Math.min(1, r.share + dt * r.speed / r.mb);
-        if (r.share >= 1) finish(r); else draw(r);
+        const now = r.speed + Math.sin(wob * 1.3 + r.mb) * .5 + Math.sin(wob * 3.1 + r.mb) * .3, [, was, at, left] = r.el.querySelectorAll(".who b, .who small");
+        sum += now;
+        was.textContent = `${Math.floor(r.share * 100)}% · ${size(r.share * r.mb)} of ${size(r.mb)}`;
+        at.textContent = `${now.toFixed(1)} MB/s`;
+        left.textContent = `${time((1 - r.share) * r.mb / r.speed)} left`;
+        $(".ring", r.el).style.setProperty("--p", (r.share * 100).toFixed(1));
       }
-      if (rows.every((r) => r.share >= 1)) rest = 4;
+      $("#app-total").textContent = `3 downloading at ${sum.toFixed(1)} MB/s`;
+      const d = past.map((v, i) => `${i ? "L" : "M"}${(i * 130 / 43).toFixed(1)} ${(30 - v).toFixed(1)}`).join("");
+      line.setAttribute("d", d); area.setAttribute("d", `${d}L130 30L0 30Z`);
+    };
+    draw();
+    whileSeen(el, (dt) => {
+      wob += dt; due += dt;
+      for (const r of rows) { r.share += dt * r.speed / r.mb; if (r.share >= .985) r.share = .04; }
+      if (due < .25) return;
+      due = 0;
+      past.shift(); past.push(20 + Math.sin(wob * 2.1) * 1.6 + Math.sin(wob * 5.3) * 1.3);
+      draw();
     });
   }
 
@@ -210,13 +213,18 @@
     const box = $("#race"), slow = $(".file.slow", box), fast = $(".file.fast", box);
     const MIB = 64, ONE = 32, RUNS = { 8: { t: 4, v: "15.9" }, 16: { t: 2.6, v: "25.1" } };
     let n = 8, t = 0, segs = [], started = false;
-    const cell = (a, b) => { const s = document.createElement("span"); s.innerHTML = "<i></i>"; size2(s, a, b); return s; };
-    const size2 = (s, a, b) => { s.style.left = `calc(${a * 100}% + ${a ? 2 : 0}px)`; s.style.width = `calc(${(b - a) * 100}% - ${(a ? 2 : 0) + (b < 1 ? 2 : 0)}px)`; };
+    const cell = (a, b) => {
+      const s = document.createElement("span");
+      s.innerHTML = "<i></i>";
+      s.style.left = `calc(${a * 100}% + ${a ? 2 : 0}px)`;
+      s.style.width = `calc(${(b - a) * 100}% - ${(a ? 2 : 0) + (b < 1 ? 2 : 0)}px)`;
+      return s;
+    };
     const one = cell(0, 1);
     slow.append(one);
 
-    // Hands out `share` of the file to the busy connections. One that runs
-    // out takes half of the biggest part left, like the engine.
+    // Hands out `share` of the file to the busy connections. What one that is
+    // done would have taken goes to the others.
     function feed(share) {
       for (let guard = 0; share > 1e-7 && guard < 200; guard++) {
         const busy = segs.filter((s) => s.b - s.pos > 1e-9);
@@ -225,17 +233,33 @@
         let gave = 0;
         for (const s of busy) { const d = Math.min(s.b - s.pos, share * s.rate / sum); s.pos += d; gave += d; }
         share -= gave;
-        if (busy.length < n) {
-          const big = busy.reduce((x, s) => s.b - s.pos > x.b - x.pos ? s : x);
-          if (big.b - big.pos > .03) {
-            const mid = big.pos + (big.b - big.pos) / 2;
-            const s = { a: mid, b: big.b, pos: mid, rate: .8 + Math.random() * .4 };
-            big.b = mid; s.el = cell(s.a, s.b); fast.append(s.el); segs.push(s); size2(big.el, big.a, big.b);
-          }
+      }
+    }
+    // The file as a field of blocks along the bottom of the panel: each block is
+    // a piece of it, lit as the connection that owns it gets there.
+    const field = $("#blocks"), ink = field.getContext("2d");
+    const GAP = 16, DOT = 9, hash = (x, y) => { const k = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return k - Math.floor(k); };
+    function paint() {
+      const r = Math.min(2, devicePixelRatio || 1), w = field.clientWidth, h = field.clientHeight;
+      if (field.width !== Math.round(w * r)) { field.width = Math.round(w * r); field.height = Math.round(h * r); }
+      ink.setTransform(r, 0, 0, r, 0, 0);
+      ink.clearRect(0, 0, w, h);
+      const cols = Math.ceil(w / GAP), lines = Math.floor(h / GAP), over = t >= RUNS[n].t;
+      for (let x = 0; x < cols; x++) {
+        for (let y = 0; y < lines; y++) {
+          const up = y / lines, rnd = hash(x, y);
+          if (rnd < up * 1.15 - .12) continue;
+          const at = Math.min(.9999, (x + hash(y, x) * .9) / cols), s = segs.find((g) => at >= g.a && at < g.b);
+          const got = s && at <= s.pos, edge = got && !over && s.pos - at < .018;
+          ink.fillStyle = edge ? "#9ad0ff" : got ? (over ? "#4cba87" : "#2a93ff") : "#fff";
+          ink.globalAlpha = (1 - up * .8) * (edge ? 1 : got ? .25 + .6 * hash(x + 9, y) : .05 + .06 * rnd);
+          ink.beginPath(); ink.roundRect(x * GAP + 4, h - (y + 1) * GAP + 2, DOT, DOT, 2); ink.fill();
         }
       }
     }
+    addEventListener("resize", () => paint());
     function draw() {
+      if (t <= RUNS[n].t + .2 || calm) paint();
       const { t: end, v } = RUNS[n], done = t >= end;
       const a = Math.min(1, t / ONE);
       one.firstChild.style.setProperty("--p", a.toFixed(4));
@@ -259,7 +283,7 @@
     }));
     $("#again").addEventListener("click", () => { reset(); started = true; });
     reset();
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) started = true; }, { threshold: .6 }).observe(box);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) started = true; }, { threshold: .6 }).observe($(".lanes", box));
     whileSeen(box, (dt) => {
       if (!started || t >= ONE) return;
       const end = RUNS[n].t, was = Math.min(1, t / end);
