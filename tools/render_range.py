@@ -159,7 +159,11 @@ def draw(name):
     out[..., :3] = rgb("#5a9cf0")
     out[..., 3] = np.clip(ink * 1.5 * fade, 0, 255)
     wide = min(W, 2880)
-    Image.fromarray(out).resize((wide, wide * 3 // 4), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=20, alpha_quality=40, method=6)
+    small = np.asarray(Image.fromarray(out).resize((wide, wide * 3 // 4), Image.LANCZOS)).copy()
+    # Eight strengths of one colour pack far smaller than a lossy picture.
+    small[..., 3] = np.round(small[..., 3] / 36) * 36
+    small[..., :3] = rgb("#5a9cf0")
+    Image.fromarray(small).save(f"{OUT}/{name}.webp", lossless=True, method=6)
 
 
 if __name__ == "__main__":
