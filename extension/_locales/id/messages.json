@@ -42,7 +42,7 @@
     "message": "Hubungkan lewat port saja"
   },
   "portHelp": {
-    "message": "Di Pengaturan SwiftDL, bagian Kecepatan, aktifkan API lokal dan salin kunci rahasianya. SwiftDL harus sedang berjalan."
+    "message": "Di Pengaturan SwiftDL, bagian Koneksi, aktifkan API lokal dan salin kunci rahasianya. SwiftDL harus sedang berjalan."
   },
   "port": {
     "message": "Port"

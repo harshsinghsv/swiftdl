@@ -42,7 +42,7 @@
     "message": "Connect through a port instead"
   },
   "portHelp": {
-    "message": "In SwiftDL's Settings, under Speed, turn on Local API and copy the secret. SwiftDL must be running."
+    "message": "In SwiftDL's Settings, under Connections, turn on Local API and copy the secret. SwiftDL must be running."
   },
   "port": {
     "message": "Port"

@@ -42,7 +42,7 @@
     "message": "改用端口连接"
   },
   "portHelp": {
-    "message": "在 SwiftDL 设置的“速度”中开启“本地 API”并复制密钥。SwiftDL 需要处于运行状态。"
+    "message": "在 SwiftDL 设置的“连接数”中开启“本地 API”并复制密钥。SwiftDL 需要处于运行状态。"
   },
   "port": {
     "message": "端口"

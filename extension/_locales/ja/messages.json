@@ -42,7 +42,7 @@
     "message": "代わりにポートで接続"
   },
   "portHelp": {
-    "message": "SwiftDL の設定の「速度」で「ローカル API」をオンにし、シークレットをコピーします。SwiftDL が起動している必要があります。"
+    "message": "SwiftDL の設定の「接続数」で「ローカル API」をオンにし、シークレットをコピーします。SwiftDL が起動している必要があります。"
   },
   "port": {
     "message": "ポート"
